@@ -121,6 +121,17 @@
   letter-spacing: -.025em;
 }
 
+#practice-advanced .katex {
+  font-size: 1em;
+  letter-spacing: normal;
+}
+
+#practice-advanced .katex-display {
+  margin: .4em 0;
+  padding: .12em 0;
+  overflow-x: auto;
+}
+
 .practice-drill-form fieldset {
   min-inline-size: 0;
   margin: 0;

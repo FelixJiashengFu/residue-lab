@@ -36,6 +36,17 @@
   margin-bottom: 22px;
 }
 
+.rational-presets button {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  max-width: 100%;
+}
+
+.rational-preset-formula {
+  font-size: 0.94em;
+}
+
 .rational-presets button,
 .rational-point-picker button,
 .rational-add,
@@ -171,16 +182,20 @@
   line-height: 1.65;
 }
 
-.rational-math {
-  font-family: Georgia, 'Times New Roman', serif;
+.rational-equation-scroll {
+  overflow-x: auto;
+}
+
+.rational-equation-scroll > .katex-display {
+  width: max-content;
+  min-width: 100%;
+  margin: 4px 0;
 }
 
 .rational-function {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
   min-height: 81px;
   margin: 13px 0;
   padding: 14px;
@@ -188,21 +203,9 @@
   background: var(--ink);
   color: #fff9ee;
   text-align: center;
-  font-size: clamp(17px, 2vw, 24px);
+  font-size: clamp(14px, 2vw, 21px);
   line-height: 1.6;
   overflow-wrap: anywhere;
-}
-
-.rational-fraction {
-  display: inline-flex;
-  flex-direction: column;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.rational-fraction > span:first-child {
-  padding-inline: 5px;
-  border-bottom: 1px solid currentColor;
 }
 
 .rational-point-picker button {
@@ -216,6 +219,7 @@
   padding-top: 16px;
   border-top: 1px solid var(--line);
   overflow-wrap: anywhere;
+  overflow-x: auto;
 }
 
 .rational-detail-heading {
@@ -237,8 +241,8 @@
   font-size: 14px;
 }
 
-.rational-detail-heading strong span {
-  font: 700 19px Georgia, 'Times New Roman', serif;
+.rational-residue-value {
+  font-size: 17px;
 }
 
 .rational-classification {
@@ -256,10 +260,6 @@
   color: #4d565c;
   font-size: 14px;
   line-height: 1.7;
-}
-
-.rational-radius .rational-math {
-  color: var(--ink);
 }
 
 .rational-coefficients {
@@ -325,11 +325,12 @@
 }
 
 .rational-detail .rational-infinity-formula {
+  margin-bottom: 11px;
   padding: 9px 12px;
   border-left: 3px solid var(--orange);
   background: #f3ede3;
   color: var(--ink);
-  font-size: 17px;
+  font-size: 15px;
 }
 
 @media (max-width: 850px) {

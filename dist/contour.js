@@ -1,3 +1,8 @@
+const math = (latex) => String.raw`\(${latex}\)`;
+const pi = String.raw`\pi`;
+const imaginaryUnit = String.raw`\mathrm{i}`;
+const contourIntegral = String.raw`\oint_C f(z)\,\mathrm{d}z`;
+
 const poles = [
   { label: '0', x: 0, y: 0, re: 1, im: 0 },
   { label: '1', x: 1, y: 0, re: 2, im: -1 },
@@ -9,7 +14,7 @@ const presets = [
     id: 'single',
     label: '单圈',
     circles: [{ x: 0, radius: 0.65, turns: 1 }, { x: 1, radius: 0.55, turns: 0 }],
-    note: '圆 A 只绕原点一次。转动方向或增大半径，观察哪些留数开始计入。',
+    note: `圆 ${math('A')} 只绕原点一次。转动方向或增大半径，观察哪些留数开始计入。`,
   },
   {
     id: 'annulus',
@@ -21,19 +26,19 @@ const presets = [
     id: 'repeat',
     label: '重复与反向',
     circles: [{ x: 0, radius: 0.65, turns: 2 }, { x: 1.2, radius: 0.55, turns: -1 }],
-    note: '原点的留数算两次，z = 1 的留数带负号。求出的积分是实数，来自加权和的纯虚部。',
+    note: `原点的留数算两次，${math('z=1')} 的留数带负号。求出的积分是实数，来自加权和的纯虚部。`,
   },
   {
     id: 'overlap',
     label: '交叠闭路',
     circles: [{ x: -0.45, radius: 0.85, turns: 1 }, { x: 0.45, radius: 0.85, turns: 1 }],
-    note: '两圈的交叠部分绕数为 +2。对各条闭路分别积分再相加，交叠区域会按绕数计入。',
+    note: `两圈的交叠部分绕数为 ${math('+2')}。对各条闭路分别积分再相加，交叠区域会按绕数计入。`,
   },
   {
     id: 'boundary',
     label: '路径碰到极点',
     circles: [{ x: 1, radius: 1, turns: 1 }, { x: 0, radius: 0.6, turns: 0 }],
-    note: 'z = 0 落在圆 A 上，普通围道积分未定义。稍微缩小或增大圆 A 的半径，比较极点两侧的结果。',
+    note: `${math('z=0')} 落在圆 ${math('A')} 上，普通围道积分未定义。稍微缩小或增大该圆的半径，比较极点两侧的结果。`,
   },
 ];
 
@@ -95,26 +100,24 @@ function combineComplex(values) {
   }), { re: 0, im: 0 });
 }
 
-function exactComplex(re, im, unit = '') {
+function complexLatex(re, im, unit = '') {
   const unsigned = (value, suffix) => `${value === 1 && suffix ? '' : value}${suffix}`;
-  const real = re ? `${re < 0 ? '−' : ''}${unsigned(Math.abs(re), unit)}` : '';
+  const real = re ? `${re < 0 ? '-' : ''}${unsigned(Math.abs(re), unit)}` : '';
   if (!im) return real || '0';
 
-  const imaginary = unsigned(Math.abs(im), `${unit}i`);
-  if (!real) return `${im < 0 ? '−' : ''}${imaginary}`;
-  return `${real} ${im < 0 ? '−' : '+'} ${imaginary}`;
+  const imaginary = unsigned(Math.abs(im), `${unit}${imaginaryUnit}`);
+  if (!real) return `${im < 0 ? '-' : ''}${imaginary}`;
+  return `${real} ${im < 0 ? '-' : '+'} ${imaginary}`;
 }
 
 function formatWinding(count) {
-  if (count === null) return '穿过极点';
-  if (count < 0) return `−${Math.abs(count)}`;
-  return count > 0 ? `+${count}` : '0';
+  return count > 0 ? `+${count}` : String(count);
 }
 
-function approximateComplex({ re, im }) {
-  const real = Number(re.toFixed(6));
-  const imaginary = Number(Math.abs(im).toFixed(6));
-  return `${real} ${im < 0 && imaginary ? '−' : '+'} ${imaginary}i`.replace(/^-/, '−');
+function numericalErrorLatex(error) {
+  if (error === 0) return '0';
+  const [mantissa, exponent] = error.toExponential(2).split('e');
+  return String.raw`${mantissa}\times 10^{${Number(exponent)}}`;
 }
 
 const plane = { x: 250, y: 167, scale: 60 };
@@ -163,18 +166,18 @@ function controlsFor(id, label) {
   }).join('');
 
   return `<fieldset class="winding-controls winding-controls-${id}">
-    <legend><span></span>圆 ${label}</legend>
+    <legend><span class="winding-legend-mark"></span>圆 ${math(label)}</legend>
     <div class="winding-range">
-      <label for="winding-${id}-x">圆 ${label} 的圆心（实轴）</label>
+      <label for="winding-${id}-x">圆 ${math(label)} 的圆心（实轴）</label>
       <output for="winding-${id}-x" data-circle-output="${id}-x"></output>
       <input id="winding-${id}-x" data-input type="range" min="-1.2" max="1.2" step="0.05">
     </div>
     <div class="winding-range">
-      <label for="winding-${id}-radius">圆 ${label} 的半径</label>
+      <label for="winding-${id}-radius">圆 ${math(label)} 的半径</label>
       <output for="winding-${id}-radius" data-circle-output="${id}-radius"></output>
       <input id="winding-${id}-radius" data-input type="range" min="0.25" max="2.4" step="0.05">
     </div>
-    <label class="winding-select" for="winding-${id}-turns">圆 ${label} 的有向圈数
+    <label class="winding-select" for="winding-${id}-turns"><span>圆 ${math(label)} 的有向圈数</span>
       <select id="winding-${id}-turns" data-input>${options}</select>
     </label>
   </fieldset>`;
@@ -187,7 +190,7 @@ function mountWindingLab(root) {
         <div class="winding-presets" role="group" aria-label="围道预设">
           ${presets.map(({ id, label }) => `<button type="button" data-winding-preset="${id}" aria-pressed="false">${label}</button>`).join('')}
         </div>
-        <div class="winding-function">f(z) = 1/z + (2 − i)/(z − 1) − i/(z + i)</div>
+        <div class="winding-function">${math(String.raw`f(z)=\frac{1}{z}+\frac{2-${imaginaryUnit}}{z-1}-\frac{${imaginaryUnit}}{z+${imaginaryUnit}}`)}</div>
       </div>
       <p class="winding-note" data-winding-note></p>
       <div class="winding-workspace">
@@ -209,7 +212,7 @@ function mountWindingLab(root) {
           <p>每个极点的留数乘以它的总绕数。</p>
           <table class="winding-table">
             <caption class="sr-only">极点在各圆的绕数、留数及加权贡献</caption>
-            <thead><tr><th scope="col">极点</th><th scope="col">圆 A</th><th scope="col">圆 B</th><th scope="col">总绕数</th><th scope="col">留数</th><th scope="col">贡献</th></tr></thead>
+            <thead><tr><th scope="col">极点</th><th scope="col">圆 ${math('A')}</th><th scope="col">圆 ${math('B')}</th><th scope="col">总绕数</th><th scope="col">留数</th><th scope="col">贡献</th></tr></thead>
             <tbody data-winding-rows></tbody>
           </table>
           <div class="winding-result" aria-live="polite">
@@ -228,14 +231,14 @@ function mountWindingLab(root) {
     </div>
     <div class="winding-theory">
       <div>
-        <h3>绕数是净转角除以 2π</h3>
-        <p>沿路径走完，连续追踪向量 z − a 的辐角。逆时针一圈记 +1，顺时针一圈记 −1。两条路径构成的闭路之和，对同一点的绕数分别相加。</p>
-        <p class="winding-equation">Ind(C, a) = (1/2πi) ∮<sub>C</sub> dz/(z − a)</p>
+        <h3>绕数是净转角除以 ${math(`2${pi}`)}</h3>
+        <p>沿路径走完，连续追踪向量 ${math('z-a')} 的辐角。逆时针一圈记 ${math('+1')}，顺时针一圈记 ${math('-1')}。两条路径构成的闭路之和，对同一点的绕数分别相加。</p>
+        <p class="winding-equation">${math(String.raw`\operatorname{Ind}(C,a)=\frac{1}{2${pi}${imaginaryUnit}}\oint_C\frac{\mathrm{d}z}{z-a}`)}</p>
       </div>
       <div>
         <h3>用绕数推广留数定理</h3>
-        <p>设 f 在开集 D 内除有限个孤立奇点外解析，闭路 C 位于 D 中且避开奇点，并且 C 对 D 外各点的绕数均为 0。则每个奇点按其绕数计权。</p>
-        <p class="winding-equation">∮<sub>C</sub> f(z) dz = 2πi ∑<sub>k</sub> Ind(C, a<sub>k</sub>) Res(f, a<sub>k</sub>)</p>
+        <p>设 ${math('f')} 在开集 ${math('D')} 内除有限个孤立奇点外解析，闭路 ${math('C')} 位于 ${math('D')} 中且避开奇点，并且 ${math('C')} 对 ${math('D')} 外各点的绕数均为 ${math('0')}。则每个奇点按其绕数计权。</p>
+        <p class="winding-equation">${math(String.raw`${contourIntegral}=2${pi}${imaginaryUnit}\sum_k \operatorname{Ind}(C,a_k)\allowbreak\operatorname{Res}(f,a_k)`)}</p>
       </div>
     </div>`;
 
@@ -258,7 +261,7 @@ function mountWindingLab(root) {
 
     readouts.forEach((output) => {
       const input = root.querySelector(`#winding-${output.dataset.circleOutput}`);
-      output.value = input.valueAsNumber.toFixed(2);
+      output.value = math(input.valueAsNumber.toFixed(2));
     });
 
     const rows = residuesFor(circles);
@@ -267,19 +270,20 @@ function mountWindingLab(root) {
     element('plot').innerHTML = circles.map(drawCircle).join('') + drawPoles(rows);
     element('rows').innerHTML = rows.map(({ pole, counts, count, weighted }) => `
       <tr>
-        <th scope="row">${pole.label}</th>
-        <td class="${counts[0] === null ? 'winding-hit' : ''}">${formatWinding(counts[0])}</td>
-        <td class="${counts[1] === null ? 'winding-hit' : ''}">${formatWinding(counts[1])}</td>
-        <td>${count === null ? '—' : formatWinding(count)}</td>
-        <td>${exactComplex(pole.re, pole.im)}</td>
-        <td>${weighted ? exactComplex(weighted.re, weighted.im) : '—'}</td>
+        <th scope="row">${math(complexLatex(pole.x, pole.y))}</th>
+        ${counts.map((value) => value === null
+          ? '<td class="winding-hit">穿过极点</td>'
+          : `<td>${math(formatWinding(value))}</td>`).join('')}
+        <td>${count === null ? '—' : math(formatWinding(count))}</td>
+        <td>${math(complexLatex(pole.re, pole.im))}</td>
+        <td>${weighted ? math(complexLatex(weighted.re, weighted.im)) : '—'}</td>
       </tr>`).join('');
 
     const exact = element('exact');
     if (hit.length) {
       exact.textContent = '普通围道积分未定义';
       exact.classList.add('winding-hit');
-      element('sum').textContent = `路径经过极点 z = ${hit.map(({ pole }) => pole.label).join('、')}`;
+      element('sum').textContent = `路径经过极点 ${hit.map(({ pole }) => math(`z=${complexLatex(pole.x, pole.y)}`)).join('、')}`;
       element('numeric').textContent = '每条启用路径都必须避开极点，才能分别积分再相加。';
       return;
     }
@@ -291,11 +295,12 @@ function mountWindingLab(root) {
       circles.filter(({ turns }) => turns).map((circle) => integrateCircle(circle, samples)),
     );
     const error = Math.hypot(integral.re - numerical.re, integral.im - numerical.im);
+    const approximate = complexLatex(Number(numerical.re.toFixed(6)), Number(numerical.im.toFixed(6)));
 
-    exact.textContent = `∮ f(z) dz = ${exactComplex(-2 * sum.im, 2 * sum.re, 'π')}`;
+    exact.textContent = math(`${contourIntegral}=${complexLatex(-2 * sum.im, 2 * sum.re, pi)}`);
     exact.classList.remove('winding-hit');
-    element('sum').textContent = `加权留数和 = ${exactComplex(sum.re, sum.im)}`;
-    element('numeric').textContent = `近似值 ${approximateComplex(numerical)}，绝对误差 ${error.toExponential(2)}`;
+    element('sum').textContent = `加权留数和为 ${math(complexLatex(sum.re, sum.im))}`;
+    element('numeric').textContent = `近似值 ${math(approximate)}，绝对误差 ${math(numericalErrorLatex(error))}`;
   }
 
   function updatePresetState(id) {
