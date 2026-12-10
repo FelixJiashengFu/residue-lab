@@ -4,10 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#121923">
-  <meta name="description" content="用可交互图解和分步例题，轻松理解复变函数的留数与留数定理。">
+  <meta name="description" content="中文复变函数实验室。从洛朗展开和留数定理出发，操作复合围道、精确计算留数，再用积分例题和专题练习检验理解。">
   <title>留数实验室 · 绕一圈，答案就出现了</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./contour.css">
+  <link rel="stylesheet" href="./rational-lab.css">
+  <link rel="stylesheet" href="./advanced-examples.css">
+  <link rel="stylesheet" href="./practice.css">
   <script src="./app.js" defer></script>
+  <script src="./annulus.js" defer></script>
+  <script src="./contour.js" type="module"></script>
+  <script src="./rational-lab.js" type="module"></script>
+  <script src="./advanced-examples.js" defer></script>
+  <script src="./practice.js" defer></script>
 </head>
 <body>
   <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
@@ -16,7 +25,7 @@
     <nav class="nav" aria-label="页面导航">
       <a href="#concept">概念</a><a href="#contour">围道实验</a><a href="#methods">计算方法</a><a href="#examples">例题</a><a href="#applications">真积分应用</a><a href="#practice">练习场</a><a href="#cheatsheet">速查</a>
     </nav>
-    <a class="header-cta" href="#contour">开始探索 <span aria-hidden="true">↗</span></a>
+    <a class="header-cta" href="#learning-map">学习路线 <span aria-hidden="true">↘</span></a>
   </header>
 
   <main id="top">
@@ -26,7 +35,7 @@
         <h1 id="hero-title">绕一圈，<br><em>答案</em>就出现了<span class="hero-period">。</span></h1>
         <p class="hero-intro">留数并不是奇点的“全部秘密”。它只盯住一个系数，却能把一整圈的积分算出来。跟着图形、公式和例题，看看它怎么做到。</p>
         <div class="hero-actions"><a class="button button-primary" href="#concept">从概念开始 <span aria-hidden="true">↘</span></a><a class="text-link" href="#examples">直接看例题 <span aria-hidden="true">→</span></a></div>
-        <div class="hero-meta"><span><strong>08</strong> 个学习环节</span><i></i><span><strong>06</strong> 道分步例题</span><i></i><span><strong>8</strong> 道测验 + 随机出题</span><i></i><span>约 <strong>20</strong> 分钟</span></div>
+        <div class="hero-meta"><a href="#laurent-annulus">洛朗级数</a><i></i><a href="#advanced-examples">进阶例题</a><i></i><a href="#practice-advanced">专题训练</a></div>
       </div>
       <div class="hero-visual" aria-label="围道围住奇点的示意图">
         <div class="visual-topline"><span>FIG. 01 — 绕奇点一圈</span><span>COMPLEX PLANE</span></div>
@@ -49,6 +58,29 @@
         <div class="visual-caption"><span class="pulse-dot"></span> 只统计圈内的奇点</div>
       </div>
       <div class="hero-bottom"><span>SCROLL TO EXPLORE</span><span aria-hidden="true">↓</span></div>
+    </section>
+
+    <section class="learning-map" id="learning-map" aria-labelledby="learning-map-title">
+      <div class="section-wrap">
+        <h2 id="learning-map-title">学习路线</h2>
+        <div class="learning-paths">
+          <article>
+            <h3>从洛朗级数到留数</h3>
+            <p>先看 −1 次项如何留下积分，再换收敛域，比较同一函数在不同圆上的结果。</p>
+            <ul><li><a href="#concept">认识留数和奇点</a></li><li><a href="#laurent-annulus">切换洛朗收敛域</a></li><li><a href="#examples">解基础例题</a></li></ul>
+          </article>
+          <article>
+            <h3>计算和验算</h3>
+            <p>从单个极点的留数到多圈路径，用精确分数、绕数和无穷远留数相互核对。</p>
+            <ul><li><a href="#winding">组合围道与绕数</a></li><li><a href="#rational-lab">输入自己的有理函数</a></li><li><a href="#infinity">核对无穷远留数</a></li></ul>
+          </article>
+          <article>
+            <h3>围道选型与应用</h3>
+            <p>练习选择半圆、矩形、钥匙孔或单位圆，再做同类题检查每一步的条件。</p>
+            <ul><li><a href="#applications">选择积分围道</a></li><li><a href="#advanced-examples">查找进阶例题</a></li><li><a href="#practice-advanced">按专题练习</a></li></ul>
+          </article>
+        </div>
+      </div>
     </section>
 
     <section class="concept-section" id="concept" aria-labelledby="concept-title">
@@ -90,7 +122,7 @@
           <article class="sing-card t-pole1"><h3>一阶极点</h3><div class="sing-ex">1 / z ， z₀=0</div><p>负幂只到 −1 次。乘回一次 (z−z₀) 后极限有限且非零。</p><div class="sing-res">Res = 1</div><span class="trap">最常用：直接乘回去取极限</span></article>
           <article class="sing-card t-pole2"><h3>二阶极点</h3><div class="sing-ex">1 / z² ， z₀=0</div><p>负幂到 −2 次。求导公式里 (m−1)!=1，看似简单。</p><div class="sing-res">Res = 0</div><span class="trap">陷阱：阶数高 ≠ 留数非零！</span></article>
           <article class="sing-card t-pole2"><h3>三阶极点</h3><div class="sing-ex">1 / z³ ， z₀=0</div><p>纯负幂没有 −1 次项，所以留数仍为 0。</p><div class="sing-res">Res = 0</div><span class="trap">陷阱：一看系数，直接判 0</span></article>
-          <article class="sing-card t-essential"><h3>本质奇点</h3><div class="sing-ex">e<sup>1/z</sup> ， z₀=0</div><p>洛朗展开含无穷多个负幂项。只能展开后数 −1 次系数。</p><div class="sing-res">Res = 1</div><span class="trap">陷阱：极点公式全部失效</span></article>
+          <article class="sing-card t-essential"><h3>本质奇点</h3><div class="sing-ex">e<sup>1/z</sup> ， z₀=0</div><p>洛朗展开含无穷多个负幂项。这里可直接读出 −1 次项的系数。</p><div class="sing-res">Res = 1</div><span class="trap">极点公式在这里不适用</span></article>
         </div>
         <div class="wind-box">
           <span class="tiny-label">WINDING TABLE · 逐项绕圈积分</span>
@@ -106,6 +138,46 @@
             </tbody>
           </table>
           <p class="note">推广：∮ (z−z₀)ⁿ dz = 2πi（n=−1），其余 n 均为 0。把 f 在圆环内逐项积分再求和（一致收敛保证可逐项积分），就得到 ∮ f(z) dz = 2πi·a<sub>−1</sub>。顺时针绕行时，唯一留下的那一项变成 −2πi·a<sub>−1</sub>。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="annulus-section sec-tint" id="laurent-annulus" aria-labelledby="annulus-title">
+      <div class="section-wrap">
+        <div class="section-heading">
+          <h2 id="annulus-title">同一个函数，三个洛朗展开</h2>
+          <p>以 0 为展开中心，取 f(z) = 1/[(z−1)(z−2)]。移动逆时针积分圆，比较 z⁻¹ 的系数和圆内各点留数之和。</p>
+        </div>
+        <noscript><p>开启 JavaScript 后可调整积分圆半径。三个收敛域分别为 |z| &lt; 1、1 &lt; |z| &lt; 2 和 |z| &gt; 2，对应的 z⁻¹ 系数为 0、−1 和 0。</p></noscript>
+        <div class="annulus-grid" id="annulus-lab" hidden>
+          <div class="annulus-panel">
+            <svg class="annulus-plot" viewBox="0 0 320 320" role="img" aria-labelledby="annulus-plot-title annulus-plot-description">
+              <title id="annulus-plot-title">复平面上的三个收敛域</title>
+              <desc id="annulus-plot-description">虚线对应半径 1 与 2，实轴上的两个极点分别为 1 和 2。橙色实线是当前的积分圆。</desc>
+              <path class="annulus-axis" d="M16 160H304M160 16V304"/>
+              <g class="annulus-boundary" fill="none"><circle cx="160" cy="160" r="50"/><circle cx="160" cy="160" r="100"/></g>
+              <circle id="annulus-circle" cx="160" cy="160" r="75"/>
+              <circle class="annulus-origin" cx="160" cy="160" r="3"/>
+              <circle class="annulus-pole" cx="210" cy="160" r="5"/><circle class="annulus-pole" cx="260" cy="160" r="5"/>
+              <text x="292" y="150">Re</text><text x="169" y="25">Im</text><text x="145" y="177">0</text><text x="206" y="180">1</text><text x="256" y="180">2</text>
+            </svg>
+            <label class="annulus-radius" for="annulus-slider">积分圆半径 r <output id="annulus-value" for="annulus-slider">1.50</output></label>
+            <input id="annulus-slider" type="range" min="25" max="270" step="5" value="150">
+            <div class="annulus-presets" role="group" aria-label="选取示例半径">
+              <button type="button" data-annulus-radius="65">r = 0.65</button>
+              <button type="button" data-annulus-radius="150">r = 1.50</button>
+              <button type="button" data-annulus-radius="235">r = 2.35</button>
+            </div>
+          </div>
+          <div class="annulus-panel annulus-readout" aria-live="polite">
+            <div id="annulus-region"></div>
+            <h3>先拆分，再选择几何级数</h3>
+            <p class="annulus-formula">f(z) = −1/(z−1) + 1/(z−2)</p>
+            <p id="annulus-explanation"></p>
+            <div id="annulus-expansion" class="annulus-formula"></div>
+            <dl><div><dt>z⁻¹ 系数</dt><dd id="annulus-coefficient"></dd></div><div><dt>圆内极点</dt><dd id="annulus-poles"></dd></div><div><dt>圆周积分</dt><dd id="annulus-integral"></dd></div></dl>
+            <p>0 本身是解析点，Res(f,0) 始终为 0。中间圆环的 z⁻¹ 系数等于圆内极点 1 的留数。</p>
+          </div>
         </div>
       </div>
     </section>
@@ -152,7 +224,17 @@
             <p id="lab-comment" class="lab-comment"><span>✳ 数学旁白</span> 奇点 1 站在圈外，再抢眼也暂时没有投票权。</p>
           </div>
         </div>
-        <div class="theorem-strip"><span>留数定理</span><strong>∮<sub>C</sub> f(z) dz = 2πi · Σ<sub>圈内</sub> Res(f, z<sub>k</sub>)</strong><small>适用于正向、简单闭合围道；f 在围道上及其内部除有限个孤立奇点外解析。</small></div>
+        <div class="theorem-strip"><span>留数定理</span><strong>∮<sub>C</sub> f(z) dz = 2πi · Σ<sub>圈内</sub> Res(f, z<sub>k</sub>)</strong><small>围道正向且简单闭合。f 在围道上解析，内部可有有限个孤立奇点。</small></div>
+      </div>
+    </section>
+
+    <section class="extension-section sec-dark" id="winding" aria-labelledby="winding-title">
+      <div class="section-wrap">
+        <div class="section-heading light-heading">
+          <h2 id="winding-title">一条路径，能绕几次？</h2>
+          <p>组合不同方向的圆，比较每个极点的绕数、它对积分的贡献，以及数值积分结果。</p>
+        </div>
+        <div id="contour-advanced"></div>
       </div>
     </section>
 
@@ -161,9 +243,9 @@
       <div class="method-grid">
         <article class="method-card"><div class="method-no">01 <span>最常用</span></div><h3>一阶极点：乘回去</h3><p>若 <span class="math-inline">z₀</span> 是一阶极点，把那枚 <span class="math-inline">(z−z₀)</span> 乘回去，再取极限。</p><div class="method-formula">Res(f,z₀) = lim<sub>z→z₀</sub> (z−z₀)f(z)</div><div class="method-note">✳ 像把唯一闯祸的分母先取消，再看它留下什么。</div></article>
         <article class="method-card"><div class="method-no">02 <span>有理函数捷径</span></div><h3>分母的简单零点</h3><p>若 <span class="math-inline">f=g/h</span>，且 <span class="math-inline">h(z₀)=0</span>、<span class="math-inline">h′(z₀)≠0</span>，直接套用：</p><div class="method-formula">Res(f,z₀) = g(z₀) / h′(z₀)</div><div class="method-note">✳ 分母在零点附近长得像切线；导数就是它的斜率。</div></article>
-        <article class="method-card"><div class="method-no">03 <span>高阶极点</span></div><h3>先消极点，再求导</h3><p>若 <span class="math-inline">z₀</span> 是 <span class="math-inline">m</span> 阶极点，求 <span class="math-inline">m−1</span> 次导数后代入。</p><div class="method-formula method-formula-small">Res(f,z₀) = 1/(m−1)! · [d<sup>m−1</sup>/dz<sup>m−1</sup> ((z−z₀)<sup>m</sup>f(z))]<sub>z=z₀</sub></div><div class="method-note">✳ 求导不是惩罚：它是在泰勒展开里精准捞出一次项。</div></article>
-        <article class="method-card"><div class="method-no">04 <span>本质奇点</span></div><h3>展开数系数</h3><p>若 z₀ 是本质奇点，极点公式全部失效。把函数在 z₀ 附近展开成洛朗级数，数出 (z−z₀)⁻¹ 的系数。</p><div class="method-formula">Res(f,z₀) = [1/z 系数]，如 e<sup>1/z</sup> = 1 + 1/z + 1/(2z²)+···</div><div class="method-note">✳ 本质奇点附近行为疯狂，但 −1 次系数依然规规矩矩。</div></article>
-        <article class="method-card"><div class="method-no">05 <span>无穷远捷径</span></div><h3>全部留数之和为零</h3><p>把 ∞ 也算一个奇点：所有有限留数与 Res(f,∞) 之和恒为 0。求 ∞ 处留数时，反过来数有限点更省力。</p><div class="method-formula">Res(f,∞) = − Σ<sub>有限</sub> Res(f,z<sub>k</sub>)</div><div class="method-note">✳ 圈画到无穷大，负号来自“从外面看”那一圈的方向。</div></article>
+        <article class="method-card"><div class="method-no">03 <span>高阶极点</span></div><h3>先消极点，再求导</h3><p>若 <span class="math-inline">z₀</span> 是 <span class="math-inline">m</span> 阶极点，求 <span class="math-inline">m−1</span> 次导数后代入。</p><div class="method-formula method-formula-small">Res(f,z₀) = 1/(m−1)! · [d<sup>m−1</sup>/dz<sup>m−1</sup> ((z−z₀)<sup>m</sup>f(z))]<sub>z=z₀</sub></div><div class="method-note">从 φ(z) 的泰勒展开中取 (z−z₀)<sup>m−1</sup> 的系数，再除回 (z−z₀)<sup>m</sup>。</div></article>
+        <article class="method-card"><div class="method-no">04 <span>本质奇点</span></div><h3>展开数系数</h3><p>若 z₀ 是本质奇点，极点公式全部失效。把函数在 z₀ 附近展开成洛朗级数，数出 (z−z₀)⁻¹ 的系数。</p><div class="method-formula">e<sup>1/z</sup> = 1 + 1/z + 1/(2z²)+···，所以 Res(e<sup>1/z</sup>,0) = 1</div><div class="method-note">遇到乘积时，找出所有指数相加等于 −1 的项，再把它们的系数相加。</div></article>
+        <article class="method-card"><div class="method-no">05 <span>无穷远捷径</span></div><h3>全部留数之和为零</h3><p>若一个大圆能围住全部有限个孤立奇点，且 f 在其余有限点解析，那么有限留数之和等于无穷远留数取负。</p><div class="method-formula">Res(f,∞) = − Σ<sub>有限</sub> Res(f,z<sub>k</sub>)</div><div class="method-note">w = 1/z 把逆时针大圆变成绕 w = 0 的顺时针小圆。</div></article>
       </div>
       <div class="toolbox-extra">
         <div class="decision-box">
@@ -193,6 +275,8 @@
         </div>
       </div>
     </div></section>
+
+    <section id="rational-lab" aria-labelledby="rational-lab-title"></section>
 
     <section class="examples-section" id="examples" aria-labelledby="examples-title"><div class="section-wrap">
       <div class="section-heading"><span class="section-index">04 / 分步例题</span><h2 id="examples-title">现在，<span class="underline-orange">亲手算六题。</span></h2><p>每次只看一步。先自己想一想，再点击展开。</p></div>
@@ -228,15 +312,17 @@
             </div>
           </div>
         </article>
-        <article class="app-card"><span class="tiny-label">JORDAN'S LEMMA · 约当引理</span><h3>∫₀<sup>∞</sup> sin x / x dx = π/2</h3><p>函数 e<sup>iz</sup>/z 在上半平面没有（圈内）极点——原点在围道上，需沿小半圆绕过去。约当引理保证大弧段积分 → 0：只要 R·max|f| → 0，振荡因子 e<sup>iz</sup> 在上半平面自动衰减。</p><div class="app-formula">∫<sub>C_R</sub> e<sup>iz</sup>/z dz → 0（R→∞）</div><p>取虚部：∫<sub>−R</sub><sup>R</sup> sin x / x dx → π，半边即 π/2。</p></article>
-        <article class="app-card"><span class="tiny-label">RECTANGLE · 矩形围道</span><h3>高斯积分 ∫<sub>−∞</sub><sup>+∞</sup> e<sup>−x²</sup> dx = √π</h3><p>沿正方形边比对：e<sup>−z²</sup> 是整函数（没有极点），整圈积分 = 0。四条边里两条趋于 0、一条是所求积分的 i 倍——剩下一条恰好等于所求积分，于是 (1+i)·I = 0 的方程里藏着意外的 √π（需结合极坐标算 ∬e<sup>−r²</sup> 定值）。</p><div class="app-formula">∮ e<sup>−z²</sup> dz = 0 ⇒ 边段关系给出 I = √π</div></article>
-        <article class="app-card"><span class="tiny-label">KEYHOLE · 钥匙孔围道</span><h3>∫₀<sup>∞</sup> x<sup>a−1</sup>/(1+x) dx = π/sin(πa)</h3><p>被积函数含 x<sup>a−1</sup>，有分支割线。沿正实轴上方与下方各走一遍（相位差 e<sup>2πia</sup>），大圆与小圆贡献趋于零，得到两条路径的积分之比为 e<sup>2πia</sup>，再结合 z=−1 处的留数解出答案（0&lt;a&lt;1）。</p><div class="app-formula">0 &lt; a &lt; 1 时成立</div></article>
-        <article class="app-card"><span class="tiny-label">TRIG POLYNOMIALS · 三角有理式</span><h3>∫₀<sup>2π</sup> dθ/(2+cos θ) = 2π/√3</h3><p>把 cos θ、sin θ 换成 (z+z⁻¹)/2 与 (z−z⁻¹)/2i，在单位圆上积分。分母化为关于 z 的二次多项式，圈内只有一个极点，套留数定理即可——任何三角有理积分都能这样处理。</p><div class="app-formula">z = e<sup>iθ</sup>，dz = iz dθ</div></article>
+        <article class="app-card"><span class="tiny-label">约当引理与小弧避极点</span><h3>∫₀<sup>∞</sup> (sin x)/x dx = π/2</h3><p>沿上半平面闭合 e<sup>iz</sup>/z，并以小半圆从上方绕开 0。因大弧上 max|1/z| = 1/R → 0，约当引理给出大弧积分趋于 0。</p><div class="app-formula">小弧从 −ε 到 +ε 顺时针走，积分 → −iπ</div><p>围道内部无极点，所以实轴积分的柯西主值为 iπ。取虚部后，被积函数 sin x/x 在 0 可补值且为偶函数。无穷远处由狄利克雷判别法收敛，半轴积分为 π/2。</p></article>
+        <article class="app-card"><span class="tiny-label">矩形围道与虚轴平移</span><h3>∫<sub>−∞</sub><sup>∞</sup> dx/cosh x = π</h3><p>用高度 π 的矩形。cosh(z+iπ) = −cosh z，上边方向的负号与函数的负号相消，两条水平边给出同样的积分。两条竖边随宽度增大而消失。</p><div class="app-formula">2I = 2πi · Res(1/cosh z, iπ/2) = 2π</div><p><a class="example-link" href="#worked-sech-rectangle">查看四条边的完整计算 →</a></p></article>
+        <article class="app-card"><span class="tiny-label">钥匙孔围道与分支割线</span><h3>∫₀<sup>∞</sup> x<sup>a−1</sup>/(1+x) dx = π/sin(πa)</h3><p>沿正实轴的上岸向外走、下岸向内走。下岸的函数值多一个相位因子 e<sup>2πia</sup>，两岸积分合为 (1−e<sup>2πia</sup>)I。大弧和小弧在 0&lt;a&lt;1 时都趋于零，剩下的贡献由 z=−1 的留数给出。</p><div class="app-formula">(1−e<sup>2πia</sup>)I = 2πi · Res(f,−1)</div><p><a class="example-link" href="#worked-keyhole-branch">查看相位与圆弧估计 →</a></p></article>
+        <article class="app-card"><span class="tiny-label">三角有理式与单位圆</span><h3>∫₀<sup>2π</sup> dθ/(2+cos θ) = 2π/√3</h3><p>把 cos θ、sin θ 换成 (z+z⁻¹)/2 与 (z−z⁻¹)/2i，并用 dz/(iz) 替换 dθ。本题的极点为 −2±√3，只有 −2+√3 在单位圆内。做其他题时，也要检查化简后的 z=0 和单位圆上的奇点。</p><div class="app-formula">z = e<sup>iθ</sup>，dz = iz dθ</div></article>
       </div>
     </div></section>
 
+    <section id="advanced-examples" aria-labelledby="advanced-examples-title"></section>
+
     <section class="sec-dark" id="infinity" aria-labelledby="inf-title" style="padding:96px 0"><div class="section-wrap">
-      <div class="section-heading light-heading"><span class="section-index">06 / 无穷远留数</span><h2 id="inf-title">把 ∞ 也算一个奇点，<br><span class="underline-orange">总和永远为零。</span></h2><p>在扩充复平面上，f 的全部留数（包括无穷远处）之和恒为 0。不数 ∞，反而能反推出 ∞。</p></div>
+      <div class="section-heading light-heading"><span class="section-index">06 / 无穷远留数</span><h2 id="inf-title">数完有限处，<br><span class="underline-orange">再看无穷远。</span></h2><p>当 f 在有限处只有有限个孤立奇点，且其余有限点解析时，有限留数与无穷远留数之和为 0。</p></div>
       <div class="inf-flex">
         <div class="inf-card">
           <span class="tiny-label" style="color:#93a3ad">SUM CHECKER · 总和演示</span>
@@ -246,17 +332,18 @@
             <option value="A" selected>1/[z(z−1)]：经典抵消</option>
             <option value="C">1/(z²+1)：处处配平为 0</option>
             <option value="D">1/[z(z−1)(z+2)]：三极点</option>
+            <option value="E">eᶻ/z：∞ 为本质奇点</option>
           </select>
           <div id="inf-bars"></div>
           <div class="inf-sum" id="inf-sum" aria-live="polite"></div>
         </div>
         <div class="inf-card">
           <span class="tiny-label" style="color:#93a3ad">DEFINITION · 定义与用法</span>
-          <h3>Res(f, ∞) 与 −1/z 的系数</h3>
+          <h3>Res(f, ∞) 与 1/z 系数的负值</h3>
           <p>令 w = 1/z 把 ∞ 搬到有限处：Res(f,∞) = −Res( f(1/w)/w² , 0 )。等价地，它等于 f 在 ∞ 附近洛朗展开中 <strong style="color:#fff">(1/z) 项系数的相反数</strong>。那个负号来自从“外面看”逆时针大圈等于从里面看顺时针。</p>
           <div class="app-formula" style="background:#0f161d;border-color:#3a4652;color:#e9e2d4">Σ<sub>全部</sub> Res = 0（含 ∞）</div>
           <p>实战用法：求 (z+2)/(z²+1) 在 ∞ 处的留数：先算有限两点——z=i 处 1/2−i，z=−i 处 1/2+i，和为 1，所以 Res(f,∞)=−1。验证：在 ∞ 展开 (z+2)/(z²+1) = 1/z + 2/z² −···，1/z 系数是 1，取负得 −1 ✓。</p>
-          <p>注意：只有当 f 在 ∞ 的留数有定义（即 1/w 变换后不是本质奇点）时才谈得上这条等式；含 e<sup>z</sup> 这类函数在 ∞ 是本质奇点，不能直接套。</p>
+          <p>只要 f 在某个外部区域 |z| &gt; R 解析，就可在 ∞ 定义留数。即使 ∞ 是本质奇点也成立，例如 e<sup>z</sup>/z 的 1/z 项系数是 1，所以 Res(f,∞) = −1。若奇点一路延伸到无穷远（如 tan z 的极点），则不存在这样的外部圆环。</p>
         </div>
       </div>
     </div></section>
@@ -275,7 +362,7 @@
         </div>
       </div>
       <div class="gen-box" style="margin-top:16px">
-        <span class="tiny-label">RANDOM GENERATOR · 随机出题（简单极点）</span>
+        <span class="tiny-label">随机出题 · 简单极点与约分</span>
         <h3 style="margin:6px 0 14px;font-size:19px">给你一道新题，算 Res</h3>
         <div class="gen-q" id="gen-q" aria-live="polite">点击下方按钮生成题目</div>
         <div class="re-inputs">
@@ -294,8 +381,10 @@
       </div>
     </div></section>
 
+    <section id="practice-advanced" aria-labelledby="practice-advanced-title"></section>
+
     <section class="sec-tint" id="cheatsheet" aria-labelledby="cheat-title" style="padding:96px 0"><div class="section-wrap">
-      <div class="section-heading"><span class="section-index">08 / 速查与避坑</span><h2 id="cheat-title">一页带走，<span class="underline-orange">处处不踩雷。</span></h2><p>考试与 homework 前扫一眼这一页：左边公式，右边条件与例子；下方是六个最常见的坑。</p></div>
+      <div class="section-heading"><span class="section-index">08 / 速查与避坑</span><h2 id="cheat-title">留数公式<span class="underline-orange">速查</span></h2><p>按公式核对适用条件与典型算例。下方列出六个常见错误。</p></div>
       <table class="cheat-table">
         <thead><tr><th style="width:34%">公式</th><th style="width:38%">成立条件</th><th>例子</th></tr></thead>
         <tbody>
@@ -304,16 +393,18 @@
           <tr><td class="cf">Res = g(z₀)/h′(z₀)</td><td>f=g/h，h(z₀)=0 且 h′(z₀)≠0</td><td>(z+2)/(z²+1) 在 i 处 = 1/2−i</td></tr>
           <tr><td class="cf">Res = φ<sup>(m−1)</sup>(z₀)/(m−1)!，φ=(z−z₀)<sup>m</sup>f</td><td>z₀ 是 m 阶极点</td><td>eᶻ/(z−1)² 在 1 处 = e</td></tr>
           <tr><td class="cf">∮<sub>C</sub> f dz = 2πi Σ Res</td><td>C 正向简单闭合，f 在 C 上无奇点，内部仅有限个孤立奇点</td><td>大圈包住 0 与 1：2πi(−1+1)=0</td></tr>
-          <tr><td class="cf">Res(∞) = −Σ<sub>有限</sub> Res</td><td>f 在 ∞ 处留数有定义（非本质奇点）</td><td>(z+2)/(z²+1)：Res(∞)=−1</td></tr>
+          <tr><td class="cf">Res(∞) = −Σ<sub>有限</sub> Res</td><td>f 在有限处仅有有限个孤立奇点，其余有限点均解析</td><td>(z+2)/(z²+1)：Res(∞)=−1</td></tr>
           <tr><td class="cf">顺时针 ∮ = −2πi Σ Res</td><td>方向取负即可，其余条件不变</td><td>顺时针 ∮ dz/z = −2πi</td></tr>
-          <tr><td class="cf">∫<sub>−∞</sub><sup>∞</sup> = 2πi Σ<sub>上半平面</sub> Res</td><td>半圆弧段积分 → 0（如满足约当引理或 ML 界）</td><td>∫dx/(1+x²)=π</td></tr>
+          <tr><td class="cf">∫<sub>−∞</sub><sup>∞</sup> f(x) dx = 2πi Σ<sub>上半平面</sub> Res</td><td>实轴上无奇点，实轴积分收敛，大弧积分消失，充分大的半圆包住全部上半平面奇点</td><td>∫dx/(1+x²)=π</td></tr>
+          <tr><td class="cf">∮<sub>C</sub> f dz = 2πi Σ Ind(C,a) Res(f,a)</td><td>例如 f 在复平面上除有限个孤立奇点外解析，且闭合分段光滑路径 C 避开奇点</td><td>逆时针绕 0 两次，∮ dz/z = 4πi</td></tr>
+          <tr><td class="cf">1/(2πi) ∮<sub>C</sub> (f′/f) dz = N−P</td><td>f 在正向简单闭合围道及其内部亚纯，边界无零点与极点；N 和 P 按重数计</td><td>f(z) = z³/(z−1)，|z|=2 时 N−P=2</td></tr>
         </tbody>
       </table>
       <div class="pitfall-list">
         <div class="pitfall"><strong>坑 1 · 方向错就全错</strong>顺时针绕行要乘 −1。围道实验里切换方向看看：积分直接变号。</div>
         <div class="pitfall"><strong>坑 2 · 极点压在围道上</strong>半径 r=1 时 z=1 在圈线上，积分未定义——先移动围道，别硬套定理。</div>
         <div class="pitfall"><strong>坑 3 · 阶数高 ≠ 留数非零</strong>1/z²、1/z³ 的留数都是 0。先看有没有 −1 次系数，别被分母吓住。</div>
-        <div class="pitfall"><strong>坑 4 · 本质奇点别套极点公式</strong>e<sup>1/z</sup> 在 0 是本质奇点：乘回去取极限得到无意义的结果，只能展开数系数。</div>
+        <div class="pitfall"><strong>坑 4 · 本质奇点别套极点公式</strong>e<sup>1/z</sup> 有无穷多负幂项。直接读出 1/z 的系数，得到留数 1。</div>
         <div class="pitfall"><strong>坑 5 · 可去奇点 Res=0 但函数没定义</strong>sin z/z 在 0 无定义是“没补上值”，留数仍是 0；补上极限值 1 后处处解析。</div>
         <div class="pitfall"><strong>坑 6 · Res(∞) 的负号</strong>Res(f,∞) = −(展开里 1/z 的系数)。漏掉负号，全部留数求和就对不上了。</div>
       </div>

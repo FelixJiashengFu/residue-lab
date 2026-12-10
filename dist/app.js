@@ -246,7 +246,7 @@ const examples = [
       ['写出洛朗级数', 'e^(1/z) = 1 + 1/z + 1/(2z²) + 1/(6z³)+···'],
       ['数 1/z 的系数', 'Res(f, 0) = 1']
     ],
-    comments: ['✳ 数学旁白：极点公式在这里全部失效，只能展开。', '✳ 数学旁白：级数里负幂有无穷多项，它是本质奇点的标志。', '✳ 数学旁白：只认准 1/z 那一项的系数 1。', '✳ 数学旁白：疯狂归疯狂，留数照样规规矩矩是 1。']
+    comments: ['✳ 数学旁白：这里用洛朗展开来算留数。', '✳ 数学旁白：级数里负幂有无穷多项，它是本质奇点的标志。', '✳ 数学旁白：只认准 1/z 那一项的系数 1。', '✳ 数学旁白：留数只由这一项决定。']
   },
   {
     number: '06', title: '双极点，先消再求导', tag: '二阶极点', question: 'f(z) = 1/[z²(z−1)]，求 Res(f, 0)',
@@ -477,13 +477,13 @@ byId('dec-btn').addEventListener('click', () => {
   const o = byId('dec-order').value;
   const g = byId('dec-goal').value;
   let html;
-  if (g === 'inf') html = '目标是无穷远：<strong>用方法 05</strong>。先算全部有限留数，Res(f,∞) = −Σ(有限)，记得负号，最好再用 ∞ 处展开的 1/z 系数验算一遍。';
+  if (g === 'inf') html = '目标是无穷远：<strong>用方法 05</strong>。先确认 f 在某个大圆外解析，再取 ∞ 处展开的 1/z 系数的负值。若有限处只有有限个孤立奇点，也可把它们的留数求和再取负。';
   else if (t === 'essential') html = '本质奇点：<strong>用方法 04</strong>，在该点展开成洛朗级数，数 (z−z₀)⁻¹ 的系数。极点公式在这里一律失效。';
-  else if (o === 'removable') html = '先验类型：算 lim (z−z₀)f(z) 或展开看负幂。若极限有限（可去奇点），<strong>Res = 0</strong>；若不有限，再按真实阶数回到一阶或高阶方法。';
+  else if (o === 'removable') html = '对于孤立奇点，若 lim (z−z₀)f(z) = 0，则奇点可去且 <strong>Res = 0</strong>。若极限有限但非零，则为一阶极点，极限就是留数。其他情况可从洛朗展开判断奇点类型。';
   else if (o === 'multi') html = '高阶极点：<strong>用方法 03</strong>。先算 φ = (z−z₀)ᵐf(z)，再求 m−1 次导、在 z₀ 取值，除以 (m−1)!。';
   else if (t === 'rational') html = '简单零点捷径：<strong>用方法 02</strong>，Res = g(z₀)/h′(z₀)（先确认 h′(z₀) ≠ 0）。赶时间就选它。';
   else html = '一阶极点：<strong>用方法 01</strong>，乘回 (z−z₀) 再取极限 lim (z−z₀)f(z)。';
-  if (g === 'int') html += '<br>最后别忘了乘 2πi<span style="color:#b3401e;font-weight:700">（顺时针再取负）</span>。';
+  if (g === 'int') html += '<br>确认路径上没有奇点，将路径内部的留数求和。对于简单闭合围道，逆时针乘 2πi，顺时针乘 −2πi；复合路径需先乘各点的绕数。';
   const out = byId('dec-out');
   out.innerHTML = html;
   out.classList.add('show');
@@ -495,7 +495,7 @@ function updateSemi() {
   byId('semi-r-out').textContent = R.toFixed(1);
   const bound = Math.PI * R / (R * R - 1);
   byId('semi-bound').textContent = bound.toFixed(3);
-  byId('semi-note').textContent = bound < 0.5 ? '上界已经很小：弧段对结果几乎没有发言权。' : bound < 1.1 ? '上界还不算小——继续增大 R，看它如何收缩到 0。' : '上界大于 1，这个 R 太小，弧段不可忽略。';
+  byId('semi-note').textContent = '继续增大 R，上界趋于 0，因此弧段积分也趋于 0。';
 }
 byId('semi-slider').addEventListener('input', updateSemi);
 updateSemi();
@@ -505,7 +505,8 @@ const INF_DATA = {
   A: { poles: [['z = 0', CC(-1, 0)], ['z = 1', CC(1, 0)]], inf: CC(0, 0) },
   B: { poles: [['z = i', CC(0.5, -1)], ['z = −i', CC(0.5, 1)]], inf: CC(-1, 0) },
   C: { poles: [['z = i', CC(0, -0.5)], ['z = −i', CC(0, 0.5)]], inf: CC(0, 0) },
-  D: { poles: [['z = 0', CC(-0.5, 0)], ['z = 1', CC(1 / 3, 0)], ['z = −2', CC(1 / 6, 0)]], inf: CC(0, 0) }
+  D: { poles: [['z = 0', CC(-0.5, 0)], ['z = 1', CC(1 / 3, 0)], ['z = −2', CC(1 / 6, 0)]], inf: CC(0, 0) },
+  E: { poles: [['z = 0', CC(1, 0)]], inf: CC(-1, 0) }
 };
 function renderInf() {
   const d = INF_DATA[byId('inf-select').value];
@@ -535,7 +536,7 @@ const QUIZ = [
   { q: '<span class="math-inline">e^(1/z)</span> 在 z=0 处的留数是？', opts: ['0', '1', 'e', '不存在'], a: 1, e: '本质奇点要展开：e^(1/z)=1+1/z+1/(2z²)+···，1/z 的系数是 1。' },
   { q: '极点正好落在围道上时，应该怎么办？', opts: ['照样套留数定理', '积分未定义，先把围道移开', '该极点留数记为 0', '积分等于 π'], a: 1, e: 'f 在路径上有奇点，围道积分通常不存在。先移动围道把极点圈进或排出。' },
   { q: '<span class="math-inline">Res(1/(z²+1), ∞)</span> = ?', opts: ['−i/2', 'i/2', '0', '−1'], a: 2, e: '有限留数 −i/2 与 i/2 之和为 0，所以 Res(∞)=−0=0；∞ 处展开也没有 1/z 项。' },
-  { q: 'm 阶极点公式 Res = φ⁽ᵐ⁻¹⁾(z₀)/(m−1)! 中，分母是？', opts: ['(m−1)!', 'm!', 'm−1', '恒为 1'], a: 0, e: '求导 m−1 次后要除以 (m−1)!，正好对应泰勒展开中一次项的系数。' }
+  { q: 'm 阶极点公式 Res = φ⁽ᵐ⁻¹⁾(z₀)/(m−1)! 中，分母是？', opts: ['(m−1)!', 'm!', 'm−1', '恒为 1'], a: 0, e: '除以 (m−1)! 得到 φ 的 (z−z₀)^(m−1) 项系数。再除以 (z−z₀)^m 后，它就是 −1 次项的系数。' }
 ];
 let quizIdx = 0;
 let quizScore = 0;
@@ -601,19 +602,16 @@ function genGStr(b) {
   return b > 0 ? 'z+' + b : 'z−' + (-b);
 }
 function newGen() {
-  let a = GEN_POINTS[Math.floor(Math.random() * GEN_POINTS.length)];
-  let c = GEN_POINTS[Math.floor(Math.random() * GEN_POINTS.length)];
-  let guard = 0;
-  while ((a.re === c.re && a.im === c.im) && guard < 50) {
-    c = GEN_POINTS[Math.floor(Math.random() * GEN_POINTS.length)];
-    guard += 1;
-  }
+  const first = Math.floor(Math.random() * GEN_POINTS.length);
+  const offset = 1 + Math.floor(Math.random() * (GEN_POINTS.length - 1));
+  const a = GEN_POINTS[first];
+  const c = GEN_POINTS[(first + offset) % GEN_POINTS.length];
   const b = Math.floor(Math.random() * 6) - 2;
   const gA = cadd(a, CC(b, 0));
   const diff = csub(a, c);
   const res = cdiv(gA, diff);
   genCtx = { a, c, b, gA, diff, res };
-  byId('gen-q').textContent = 'f(z) = ' + genGStr(b) + '/[' + genFactor(a) + '·' + genFactor(c) + ']，求 Res(f, ' + fmtPoint(a) + ')';
+  byId('gen-q').textContent = 'f(z) = (' + genGStr(b) + ')/[(' + genFactor(a) + ')·(' + genFactor(c) + ')]，求 Res(f, ' + fmtPoint(a) + ')';
   byId('gen-re').value = '';
   byId('gen-im').value = '';
   byId('gen-msg').textContent = '';
@@ -643,7 +641,8 @@ function checkGen() {
   const L = fmtPoint(genCtx.a);
   const steps = [
     '分母在 z=' + L + ' 处为简单零点：在 h=(z−a)(z−c) 中，h′(' + L + ') = (' + L + ') − (' + fmtPoint(genCtx.c) + ') = ' + fmtC(genCtx.diff),
-    '分子 g(' + L + ') = (' + L + ') + (' + genCtx.b + ') = ' + fmtC(genCtx.gA),
+    '分子 g(' + L + ') = (' + L + ') + (' + genCtx.b + ') = ' + fmtC(genCtx.gA)
+      + (genCtx.gA.re === 0 && genCtx.gA.im === 0 ? '，此点为可去奇点。' : '，此点为一阶极点。'),
     'Res = g(' + L + ')/h′(' + L + ') = (' + fmtC(genCtx.gA) + ')/(' + fmtC(genCtx.diff) + ') = ' + fmtC(genCtx.res)
   ];
   const ol = byId('gen-steps');

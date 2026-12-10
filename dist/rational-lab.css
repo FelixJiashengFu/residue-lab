@@ -1,0 +1,376 @@
+#rational-lab {
+  padding: 100px 0;
+  border-block: 1px solid var(--line);
+  background: #eee8de;
+}
+
+.rational-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.rational-editor,
+.rational-output {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #fffdf8;
+  padding: 27px;
+}
+
+.rational-workbench h3 {
+  margin-bottom: 14px;
+  font-size: 20px;
+}
+
+.rational-presets,
+.rational-point-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.rational-presets {
+  margin-bottom: 22px;
+}
+
+.rational-presets button,
+.rational-point-picker button,
+.rational-add,
+.rational-remove {
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fffdf8;
+  color: var(--ink);
+}
+
+.rational-presets button,
+.rational-point-picker button,
+.rational-add {
+  padding: 8px 11px;
+  font-size: 13px;
+}
+
+.rational-presets button:hover,
+.rational-point-picker button:hover,
+.rational-add:not(:disabled):hover,
+.rational-remove:hover {
+  border-color: #9e553c;
+}
+
+.rational-presets button[aria-pressed="true"],
+.rational-point-picker button[aria-pressed="true"] {
+  background: #f8ded0;
+  border-color: #ab654c;
+  color: #703b2a;
+  font-weight: 700;
+}
+
+.rational-editor label,
+.rational-factors legend {
+  display: block;
+  padding: 0;
+  margin-bottom: 7px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.rational-editor input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #b7ac9f;
+  border-radius: 7px;
+  color: var(--ink);
+  background: #fff;
+  font: 1rem var(--mono);
+}
+
+.rational-editor input:focus-visible,
+#rational-lab button:focus-visible,
+.rational-derivation summary:focus-visible {
+  outline: 2px solid #9e553c;
+  outline-offset: 2px;
+}
+
+.rational-hint,
+.rational-status {
+  margin: 8px 0 15px;
+  color: #535e65;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.rational-hint code {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: #f5eee4;
+  color: var(--ink);
+  white-space: nowrap;
+  font-family: var(--mono);
+}
+
+.rational-factors {
+  min-width: 0;
+  margin: 20px 0 10px;
+  padding: 0;
+  border: 0;
+}
+
+.rational-factors .rational-hint {
+  margin-top: 0;
+}
+
+.rational-factor-row,
+.rational-factor-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(62px, 0.45fr) 44px;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.rational-factor-heading {
+  color: #535e65;
+  font-size: 12px;
+}
+
+.rational-factors:not(:has(.rational-factor-row)) .rational-factor-heading {
+  display: none;
+}
+
+.rational-remove {
+  padding: 0;
+  font-size: 23px;
+}
+
+.rational-add {
+  margin-top: 5px;
+  color: #743b28;
+}
+
+.rational-add:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.rational-submit {
+  margin-top: 4px;
+}
+
+.rational-error {
+  margin: 12px 0 0;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: #f9dfd4;
+  color: #802f18;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.rational-math {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+.rational-function {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 81px;
+  margin: 13px 0;
+  padding: 14px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff9ee;
+  text-align: center;
+  font-size: clamp(17px, 2vw, 24px);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.rational-fraction {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.rational-fraction > span:first-child {
+  padding-inline: 5px;
+  border-bottom: 1px solid currentColor;
+}
+
+.rational-point-picker button {
+  max-width: 100%;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+
+.rational-detail {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.rational-detail-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.rational-detail-heading h4 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.rational-detail-heading strong {
+  color: #743b28;
+  font-size: 14px;
+}
+
+.rational-detail-heading strong span {
+  font: 700 19px Georgia, 'Times New Roman', serif;
+}
+
+.rational-classification {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: #eee8de;
+  font: 600 12px var(--sans);
+}
+
+.rational-detail p,
+.rational-derivation {
+  margin-bottom: 10px;
+  color: #4d565c;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.rational-radius .rational-math {
+  color: var(--ink);
+}
+
+.rational-coefficients {
+  width: 100%;
+  margin: 12px 0 16px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.rational-coefficients caption {
+  margin-bottom: 6px;
+  color: #535e65;
+  text-align: left;
+}
+
+.rational-coefficients td,
+.rational-coefficients th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rational-coefficients thead {
+  background: #f3ede3;
+}
+
+.rational-coefficients tbody th,
+.rational-coefficients td:nth-child(2) {
+  font-family: var(--mono);
+  font-weight: 500;
+}
+
+.rational-coefficients th:first-child,
+.rational-coefficients th:last-child,
+.rational-coefficients td:last-child {
+  white-space: nowrap;
+}
+
+.rational-coefficients .rational-residue-row {
+  background: #f8ded0;
+  color: #703b2a;
+}
+
+.rational-residue-row td {
+  font-weight: 700;
+}
+
+.rational-derivation summary {
+  min-height: 38px;
+  padding-block: 6px;
+  color: var(--ink);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rational-derivation ol {
+  margin: 0;
+  padding-left: 23px;
+}
+
+.rational-derivation li + li {
+  margin-top: 7px;
+}
+
+.rational-detail .rational-infinity-formula {
+  padding: 9px 12px;
+  border-left: 3px solid var(--orange);
+  background: #f3ede3;
+  color: var(--ink);
+  font-size: 17px;
+}
+
+@media (max-width: 850px) {
+  #rational-lab {
+    padding: 75px 0;
+  }
+
+  .rational-workbench {
+    grid-template-columns: 1fr;
+  }
+
+  .rational-editor,
+  .rational-output {
+    padding: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .rational-coefficients td,
+  .rational-coefficients th {
+    padding-inline: 6px;
+  }
+}
+
+@media print {
+  #rational-lab {
+    padding: 18px 0;
+    background: #fff;
+  }
+
+  .rational-editor,
+  .rational-point-picker {
+    display: none;
+  }
+
+  .rational-workbench {
+    display: block;
+  }
+
+  .rational-function {
+    background: #fff;
+    color: #000;
+  }
+}

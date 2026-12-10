@@ -107,3 +107,54 @@
 @media(max-width:480px){.sing-grid{grid-template-columns:1fr}}
 @media print{.site-header,.hero-actions,.reading-progress,.quiz-box .quiz-actions,.gen-actions,.print-row,.site-footer{display:none!important}.cheat-table th{background:#fff;color:#000;border-bottom:2px solid #000}.concept-section,.methods-section,.examples-section,.contour-section,.sec-tint,.sec-dark{padding:18px 0!important;background:#fff!important;color:#000!important}body{background:#fff}}
 
+
+/* Learning routes and Laurent expansion experiment */
+.hero-meta a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+.learning-map { padding: 36px 0 48px; border-block: 1px solid var(--line); }
+.learning-map h2 { margin: 0 0 20px; font-size: 25px; }
+.learning-paths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.learning-paths article { padding: 22px; border: 1px solid var(--line); border-radius: 14px; background: #fffdf8; }
+.learning-paths h3 { margin: 0 0 8px; font-size: 18px; }
+.learning-paths p { margin: 0 0 14px; color: #4d5761; font-size: 14px; line-height: 1.7; }
+.learning-paths ul { margin: 0; padding-left: 1.15em; line-height: 1.8; font-size: 14px; }
+.learning-paths a, .app-card .example-link { text-decoration: underline; text-underline-offset: 3px; }
+.learning-paths a:hover, .app-card .example-link:hover { color: #a94225; }
+.annulus-section, .extension-section { padding: clamp(56px, 8vw, 96px) 0; }
+#contour-advanced { scroll-margin-top: 24px; }
+.annulus-grid:not([hidden]) { display: grid; grid-template-columns: minmax(240px, .85fr) minmax(0, 1.15fr); gap: 16px; }
+.annulus-panel { min-width: 0; padding: clamp(16px, 3vw, 28px); background: #fffdf8; border: 1px solid var(--line); border-radius: 16px; }
+.annulus-plot { display: block; width: min(320px, 100%); margin: 0 auto 16px; color: #455260; }
+.annulus-plot text { fill: currentColor; font: 13px var(--mono); }
+.annulus-axis { stroke: #aab1b6; }
+.annulus-boundary { stroke: #687886; stroke-dasharray: 4 4; }
+#annulus-circle { fill: #f6805920; stroke: #b44928; stroke-width: 2; }
+#annulus-circle.on-pole { fill: #ae323620; stroke: #a9292d; stroke-width: 3; }
+.annulus-origin { fill: #657079; }
+.annulus-pole { fill: var(--ink); stroke: #fffdf8; stroke-width: 2; }
+.annulus-radius { display: flex; align-items: center; justify-content: space-between; gap: 1em; font-weight: 700; }
+#annulus-value { font-family: var(--mono); }
+#annulus-slider { width: 100%; margin: 12px 0; accent-color: #af492a; }
+.annulus-presets { display: flex; flex-wrap: wrap; gap: 8px; }
+.annulus-presets button { color: var(--ink); background: #fff; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; font-size: 13px; }
+.annulus-presets button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+#annulus-region { color: #9d3d23; font: 600 15px var(--sans); }
+.annulus-readout h3 { margin: 12px 0; font-size: 22px; }
+.annulus-readout p { font-size: 14px; line-height: 1.7; }
+.annulus-formula, .annulus-readout .annulus-formula { padding: 12px; border-radius: 8px; background: var(--paper); font: 17px/1.7 Georgia, serif; overflow-wrap: anywhere; }
+.annulus-readout dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 18px 0; }
+.annulus-readout dl div { padding: 10px; border-top: 1px solid var(--line); }
+.annulus-readout dt { color: #4d5761; font-size: 13px; margin-bottom: 8px; }
+.annulus-readout dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.method-formula { white-space: normal; overflow-wrap: anywhere; }
+:where(a, button, select, input, textarea):focus-visible { outline: 2px solid #278080; outline-offset: 4px; }
+
+@media (max-width: 760px) {
+  .learning-paths, .annulus-grid:not([hidden]) { grid-template-columns: 1fr; }
+  .learning-paths article { padding: 16px; }
+  .cheat-table { table-layout: fixed; overflow-wrap: anywhere; }
+  .cheat-table th, .cheat-table td { padding: 8px; }
+}
+@media print {
+  main > :not(#cheatsheet) { display: none !important; }
+  #cheatsheet .pitfall, #cheatsheet tr { break-inside: avoid; }
+}
