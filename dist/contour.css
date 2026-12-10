@@ -50,6 +50,9 @@
 .winding-function {
   color: var(--mint);
 }
+.winding-function .katex, .winding-equation .katex {
+  font-size: 1em;
+}
 .winding-note {
   padding: 0 24px;
   margin: 14px 0 20px;
@@ -139,14 +142,14 @@
   font-size: 13px;
   font-weight: 700;
 }
-.winding-controls legend span {
+.winding-legend-mark {
   display: inline-block;
   width: 14px;
   margin-right: 7px;
   border-top: 2px solid var(--loop-color);
   vertical-align: middle;
 }
-.winding-controls-b legend span {
+.winding-controls-b .winding-legend-mark {
   border-top-style: dashed;
 }
 .winding-range, .winding-select {
@@ -227,7 +230,7 @@
   border-left: 2px solid var(--orange);
   background: var(--winding-surface);
 }
-.winding-result span {
+.winding-result > span {
   color: var(--winding-copy);
   font-size: 13px;
 }

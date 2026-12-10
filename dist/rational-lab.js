@@ -104,13 +104,17 @@ function formatFraction(value) {
   return value.denominator === 1n ? numerator : `${numerator}/${value.denominator}`;
 }
 
-export function formatComplex(value) {
-  if (value.im.numerator === 0n) return formatFraction(value.re);
+function formatComplexWith(value, formatPart, minus) {
+  if (value.im.numerator === 0n) return formatPart(value.re);
   const negative = value.im.numerator < 0n;
   const magnitude = negative ? negateFraction(value.im) : value.im;
-  const unit = (magnitude.numerator === magnitude.denominator ? '' : formatFraction(magnitude)) + 'i';
-  if (value.re.numerator === 0n) return (negative ? '−' : '') + unit;
-  return formatFraction(value.re) + (negative ? ' − ' : ' + ') + unit;
+  const unit = (magnitude.numerator === magnitude.denominator ? '' : formatPart(magnitude)) + 'i';
+  if (value.re.numerator === 0n) return (negative ? minus : '') + unit;
+  return formatPart(value.re) + (negative ? ` ${minus} ` : ' + ') + unit;
+}
+
+export function formatComplex(value) {
+  return formatComplexWith(value, formatFraction, '−');
 }
 
 // Multiply a Taylor polynomial by constant + linear·w, dropping powers above the cutoff.
@@ -250,39 +254,72 @@ const PRESETS = [
   { title: '假分式', numerator: '1, 0, -2, 1', factors: [['1', 2]] }
 ];
 
-function powerHTML(base, exponent) {
-  if (exponent === 0) return '1';
-  return exponent === 1 ? base : `${base}<sup>${String(exponent).replace('-', '−')}</sup>`;
+function inlineMath(formula) {
+  return String.raw`\(${formula}\)`;
 }
 
-function numeratorHTML(coefficients) {
+function displayMath(formula) {
+  return String.raw`\[${formula}\]`;
+}
+
+function fractionLatex(value) {
+  if (value.denominator === 1n) return String(value.numerator);
+  const sign = value.numerator < 0n ? '-' : '';
+  const magnitude = value.numerator < 0n ? -value.numerator : value.numerator;
+  return String.raw`${sign}\frac{${magnitude}}{${value.denominator}}`;
+}
+
+function complexLatex(value) {
+  return formatComplexWith(value, fractionLatex, '-');
+}
+
+function powerLatex(base, exponent) {
+  if (exponent === 0) return '1';
+  return exponent === 1 ? base : `${base}^{${exponent}}`;
+}
+
+function numeratorLatex(coefficients) {
   const degree = coefficients.length - 1;
   const terms = [];
   coefficients.forEach((coefficient, index) => {
     if (isZero(coefficient)) return;
     const exponent = degree - index;
     if (coefficient.im.numerator !== 0n) {
-      const label = formatComplex(coefficient);
-      terms.push(`${terms.length ? ' + ' : ''}${exponent ? '(' + label + ')' + powerHTML('z', exponent) : '(' + label + ')'}`);
+      const label = complexLatex(coefficient);
+      terms.push(String.raw`${terms.length ? ' + ' : ''}\left(${label}\right)${exponent ? powerLatex('z', exponent) : ''}`);
       return;
     }
     const negative = coefficient.re.numerator < 0n;
-    const sign = negative ? (terms.length ? ' − ' : '−') : (terms.length ? ' + ' : '');
+    const sign = negative ? (terms.length ? ' - ' : '-') : (terms.length ? ' + ' : '');
     const magnitude = negative ? negateFraction(coefficient.re) : coefficient.re;
     const implicitOne = exponent > 0 && magnitude.numerator === magnitude.denominator;
-    const number = implicitOne ? '' : formatFraction(magnitude);
-    terms.push(sign + number + (exponent ? powerHTML('z', exponent) : ''));
+    const number = implicitOne ? '' : fractionLatex(magnitude);
+    terms.push(sign + number + (exponent ? powerLatex('z', exponent) : ''));
   });
   return terms.join('') || '0';
 }
 
-function factorHTML(point) {
-  if (isZero(point.value)) return powerHTML('z', point.order);
+function factorLatex(point) {
+  if (isZero(point.value)) return powerLatex('z', point.order);
   const hasTwoParts = point.value.re.numerator !== 0n && point.value.im.numerator !== 0n;
-  if (hasTwoParts) return powerHTML(`(z − (${point.label}))`, point.order);
+  if (hasTwoParts) return powerLatex(String.raw`\left(z-\left(${complexLatex(point.value)}\right)\right)`, point.order);
   const negative = point.value.re.numerator < 0n || point.value.im.numerator < 0n;
-  const offset = negative ? formatComplex(negate(point.value)) : point.label;
-  return powerHTML(`(z ${negative ? '+' : '−'} ${offset})`, point.order);
+  const offset = complexLatex(negative ? negate(point.value) : point.value);
+  return powerLatex(String.raw`\left(z ${negative ? '+' : '-'} ${offset}\right)`, point.order);
+}
+
+function rationalLatex(numerator, factors) {
+  const top = numeratorLatex(numerator);
+  return factors.length ? String.raw`\frac{${top}}{${factors.map(factorLatex).join(String.raw`\,`)}}` : top;
+}
+
+function presetButton(preset, index) {
+  const numerator = parseNumerator(preset.numerator);
+  const { factors } = parseFactors(preset.factors.map(([point, order]) => ({ point, order })));
+  return `<button type="button" data-preset="${index}" aria-label="${preset.title}" aria-pressed="false">
+    <span>${preset.title}</span>
+    <span class="rational-preset-formula">${inlineMath(rationalLatex(numerator, factors))}</span>
+  </button>`;
 }
 
 function exactRadius(finite, point) {
@@ -297,49 +334,56 @@ function exactRadius(finite, point) {
       nearest = difference;
     }
   }
-  if (!nearest) return '∞';
+  if (!nearest) return null;
   if (nearest.re.numerator !== 0n && nearest.im.numerator !== 0n) {
-    return `√(${formatFraction(nearestSquare)})`;
+    return String.raw`\sqrt{${fractionLatex(nearestSquare)}}`;
   }
   const nonzero = nearest.re.numerator === 0n ? nearest.im : nearest.re;
-  return formatFraction(nonzero).replace(/^−/, '');
+  return fractionLatex(nonzero.numerator < 0n ? negateFraction(nonzero) : nonzero);
 }
 
 function finiteDetail(point, data) {
   const radius = exactRadius(data.finite, point);
-  const residueText = formatComplex(point.residue);
+  const residue = complexLatex(point.residue);
+  const center = complexLatex(point.value);
   const classification = point.actualOrder === 0 ? '可去奇点' : `${point.actualOrder} 阶极点`;
   const cancellation = point.order - point.actualOrder;
   let reason = `分母在此处的重数为 ${point.order}，分子在该点非零。`;
   if (cancellation > 0) {
     reason = point.actualOrder === 0
-      ? `分母在此处的重数为 ${point.order}，相应因子完全约去。解析延拓后的函数值为 ${formatComplex(point.quotient[point.order])}。`
+      ? `分母在此处的重数为 ${point.order}，相应因子完全约去。解析延拓后的函数值为 ${inlineMath(complexLatex(point.quotient[point.order]))}。`
       : `分母在此处的重数为 ${point.order}，约去 ${cancellation} 个因子后，还剩 ${point.actualOrder} 阶极点。`;
   }
-  const windowText = radius === '∞' ? '0 < |w| < ∞（其余有限点无极点）' : `0 < |w| < ${radius}（最近的其余极点决定上界）`;
+  const annulus = inlineMath(String.raw`0 < \lvert w\rvert < ${radius ?? String.raw`\infty`}`);
+  const windowNote = radius === null ? '其余有限点无极点' : '最近的其余极点决定上界';
   const coefficientRows = point.quotient.slice(0, point.order).map((value, index) => {
     const power = index - point.order;
     const residueRow = power === -1;
-    return `<tr${residueRow ? ' class="rational-residue-row"' : ''}><th scope="row">${powerHTML('w', power)}</th><td>${formatComplex(value)}</td><td>${residueRow ? '留数' : '主部系数'}</td></tr>`;
+    return `<tr${residueRow ? ' class="rational-residue-row"' : ''}><th scope="row">${inlineMath(powerLatex('w', power))}</th><td>${inlineMath(complexLatex(value))}</td><td>${residueRow ? '留数' : '主部系数'}</td></tr>`;
   }).join('');
+  const removedPower = powerLatex('w', point.order);
   return `
     <div class="rational-detail-heading">
-      <h4>z = ${point.label} <span class="rational-classification">${classification}</span></h4>
-      <strong>留数 <span>${residueText}</span></strong>
+      <h4>${inlineMath(`z = ${center}`)} <span class="rational-classification">${classification}</span></h4>
+      <strong>留数 <span class="rational-residue-value">${inlineMath(residue)}</span></strong>
     </div>
     <p>${reason}</p>
-    <p class="rational-radius">展开范围 <span class="rational-math">${windowText}</span></p>
-    <table class="rational-coefficients">
-      <caption>以 <span class="rational-math">w = z − a</span> 展开的负幂系数</caption>
-      <thead><tr><th scope="col">幂次</th><th scope="col">系数</th><th scope="col">含义</th></tr></thead>
-      <tbody>${coefficientRows}</tbody>
-    </table>
+    <p class="rational-radius">展开范围 ${annulus}（${windowNote}）</p>
+    <div class="rational-equation-scroll">
+      <table class="rational-coefficients">
+        <caption>以 ${inlineMath('w = z - a')} 展开的负幂系数</caption>
+        <thead><tr><th scope="col">幂次</th><th scope="col">系数</th><th scope="col">含义</th></tr></thead>
+        <tbody>${coefficientRows}</tbody>
+      </table>
+    </div>
     <details class="rational-derivation">
       <summary>查看系数怎么算</summary>
       <ol>
-        <li>令 <span class="rational-math">w = z − (${point.label})</span>，先把分母写成 <span class="rational-math">${powerHTML('w', point.order)}B(w)</span>。其余因子组成的 <span class="rational-math">B(w)</span> 满足 <span class="rational-math">B(0) = ${formatComplex(point.denominatorConstant)} ≠ 0</span>。</li>
-        <li>分子 <span class="rational-math">A(w) = P(a + w)</span> 的常数项为 <span class="rational-math">${formatComplex(point.numeratorConstant)}</span>。设 <span class="rational-math">A/B = ∑ c<sub>k</sub>w<sup>k</sup></span>，比较 <span class="rational-math">B · (A/B) = A</span> 的系数，得到 <span class="rational-math">c<sub>k</sub> = (A<sub>k</sub> − ∑<sub>j=1</sub><sup>k</sup>B<sub>j</sub>c<sub>k−j</sub>)/B<sub>0</sub></span>。</li>
-        <li>从 <span class="rational-math">c<sub>0</sub> = ${formatComplex(point.quotient[0])}</span> 开始递推。除回 <span class="rational-math">${powerHTML('w', point.order)}</span> 后，<span class="rational-math">c<sub>${point.order - 1}</sub></span> 成为 <span class="rational-math">w<sup>−1</sup></span> 的系数，等于 <span class="rational-math">${residueText}</span>。</li>
+        <li>令 ${inlineMath(String.raw`w = z - \left(${center}\right)`)}，先把分母写成 ${inlineMath(`${removedPower} B(w)`)}。其余因子组成的 ${inlineMath('B(w)')} 满足 ${inlineMath(String.raw`B(0) = ${complexLatex(point.denominatorConstant)} \ne 0`)}。</li>
+        <li>分子 ${inlineMath('A(w) = P(a + w)')} 的常数项为 ${inlineMath(complexLatex(point.numeratorConstant))}。设 ${inlineMath(String.raw`A/B = \sum_{k=0}^{\infty} c_k w^k`)}，比较 ${inlineMath(String.raw`B\cdot(A/B) = A`)} 的系数，得到
+          <div class="rational-equation-scroll">${displayMath(String.raw`c_k = \frac{A_k - \sum_{j=1}^{k} B_j c_{k-j}}{B_0}`)}</div>
+        </li>
+        <li>从 ${inlineMath(`c_0 = ${complexLatex(point.quotient[0])}`)} 开始递推。除回 ${inlineMath(removedPower)} 后，${inlineMath(`c_{${point.order - 1}}`)} 成为 ${inlineMath('w^{-1}')} 的系数，等于 ${inlineMath(residue)}。</li>
       </ol>
     </details>`;
 }
@@ -351,19 +395,24 @@ function infinityDetail(data) {
     calculation = '分子恒为零，所有洛朗系数都为零。';
   } else {
     const implication = neededPower < 0
-      ? `最低幂次为 ${exponent}，所以没有 w<sup>1</sup> 项。`
-      : `取 <span class="rational-math">A(w)/B(w)</span> 的 <span class="rational-math">${powerHTML('w', neededPower)}</span> 系数，得到 <span class="rational-math">${formatComplex(coefficient)}</span>。`;
-    calculation = `分子次数 ${data.numerator.length - 1}，分母次数 ${data.denominatorDegree}。代入 <span class="rational-math">z = 1/w</span> 后得到 <span class="rational-math">${exponent === 0 ? 'A(w)/B(w)' : powerHTML('w', exponent) + ' · A(w)/B(w)'}</span>，其中 <span class="rational-math">B(0) = 1</span>。${implication}`;
+      ? `最低幂次为 ${inlineMath(String(exponent))}，所以没有 ${inlineMath('w^1')} 项。`
+      : `取 ${inlineMath('A(w)/B(w)')} 的 ${inlineMath(powerLatex('w', neededPower))} 系数，得到 ${inlineMath(complexLatex(coefficient))}。`;
+    const ratio = String.raw`\frac{A(w)}{B(w)}`;
+    const expansion = exponent === 0 ? ratio : String.raw`${powerLatex('w', exponent)} \cdot ${ratio}`;
+    calculation = `分子次数 ${data.numerator.length - 1}，分母次数 ${data.denominatorDegree}。代入 ${inlineMath('z = 1/w')} 后得到 ${inlineMath(expansion)}，其中 ${inlineMath('B(0) = 1')}。${implication}`;
   }
+  const residueLatex = complexLatex(residue);
+  const check = String.raw`\sum_{a\in\mathbb{C}} \operatorname{Res}(f,a) + \operatorname{Res}(f,\infty) = \left(${complexLatex(data.finiteSum)}\right) + \left(${residueLatex}\right) = ${complexLatex(data.total)}`;
   return `
     <div class="rational-detail-heading">
       <h4>无穷远点</h4>
-      <strong>留数 <span>${formatComplex(residue)}</span></strong>
+      <strong>留数 <span class="rational-residue-value">${inlineMath(residueLatex)}</span></strong>
     </div>
     <p>${calculation}</p>
-    <p class="rational-infinity-formula rational-math">Res(f, ∞) = −[w<sup>1</sup>]f(1/w) = ${formatComplex(residue)}</p>
-    <p>变量代换时 <span class="rational-math">dz = −dw/w²</span>。因此要在 <span class="rational-math">−f(1/w)/w²</span> 中取 <span class="rational-math">w<sup>−1</sup></span> 的系数。</p>
-    <p>独立校验 <span class="rational-math">∑<sub>有限点</sub> Res + Res(f, ∞) = (${formatComplex(data.finiteSum)}) + (${formatComplex(residue)}) = ${formatComplex(data.total)}</span>。</p>`;
+    <div class="rational-infinity-formula rational-equation-scroll">${displayMath(String.raw`\operatorname{Res}(f,\infty) = -[w^1]f(1/w) = ${residueLatex}`)}</div>
+    <p>变量代换时 ${inlineMath(String.raw`dz = -\frac{dw}{w^2}`)}。因此要在 ${inlineMath(String.raw`-\frac{f(1/w)}{w^2}`)} 中取 ${inlineMath('w^{-1}')} 的系数。</p>
+    <p>独立校验</p>
+    <div class="rational-equation-scroll">${displayMath(check)}</div>`;
 }
 
 function mountRationalLab(section) {
@@ -377,15 +426,15 @@ function mountRationalLab(section) {
         <form class="rational-editor" novalidate>
           <h3>定义函数</h3>
           <div class="rational-presets" role="group" aria-label="示例函数">
-            ${PRESETS.map((preset, index) => `<button type="button" data-preset="${index}" aria-pressed="false">${preset.title}</button>`).join('')}
+            ${PRESETS.map(presetButton).join('')}
           </div>
-          <label for="rational-numerator">分子 P(z) 的系数</label>
-          <input id="rational-numerator" type="text" maxlength="1000" autocomplete="off" spellcheck="false" aria-describedby="rational-numerator-hint">
-          <p class="rational-hint" id="rational-numerator-hint">从最高次到常数项，以逗号隔开。<code>1, 0, −2</code> 表示 z² − 2。系数可用 <code>1/2</code>、<code>0.25</code> 或 <code>1/2−i</code>。</p>
+          <label for="rational-numerator">分子 ${inlineMath('P(z)')} 的系数</label>
+          <input id="rational-numerator" type="text" maxlength="1000" autocomplete="off" spellcheck="false" aria-label="分子 P(z) 的系数" aria-describedby="rational-numerator-hint">
+          <p class="rational-hint" id="rational-numerator-hint">从最高次到常数项，以逗号隔开。输入 <code>1, 0, −2</code> 表示 ${inlineMath('z^2 - 2')}。系数可用 <code>1/2</code>、<code>0.25</code> 或 <code>1/2−i</code>。</p>
           <fieldset class="rational-factors">
             <legend>分母因子</legend>
-            <p class="rational-hint">一行是 (z − a)<sup>m</sup>。相同的中心会合并。移除所有因子可输入多项式。</p>
-            <div class="rational-factor-heading" aria-hidden="true"><span>中心 a</span><span>重数 m</span></div>
+            <p class="rational-hint">一行是 ${inlineMath('(z - a)^m')}。相同的中心会合并。移除所有因子可输入多项式。</p>
+            <div class="rational-factor-heading" aria-hidden="true"><span>中心 ${inlineMath('a')}</span><span>重数 ${inlineMath('m')}</span></div>
             <div id="rational-factor-list"></div>
             <button class="rational-add" type="button" id="rational-add-factor">＋ 添加因子</button>
           </fieldset>
@@ -397,7 +446,7 @@ function mountRationalLab(section) {
           <h3>展开结果</h3>
           <p class="rational-status" role="status"></p>
           <div class="rational-rendered">
-            <div class="rational-function rational-math"></div>
+            <div class="rational-function rational-equation-scroll"></div>
             <div class="rational-point-picker" role="group" aria-label="选择展开点"></div>
             <div class="rational-detail"></div>
           </div>
@@ -477,13 +526,10 @@ function mountRationalLab(section) {
     const wasInfinity = !resetPoint && selectedPoint === data?.finite.length;
     data = nextData;
     errorNotice.hidden = true;
-    const numeratorMarkup = numeratorHTML(data.numerator);
-    functionPreview.innerHTML = data.finite.length
-      ? `<span>f(z) =</span><span class="rational-fraction"><span>${numeratorMarkup}</span><span>${data.finite.map(factorHTML).join(' · ')}</span></span>`
-      : `<span>f(z) = ${numeratorMarkup}</span>`;
-    const labels = data.finite.map(point => `z = ${point.label}`);
-    labels.push('∞ 无穷远');
-    pointPicker.innerHTML = labels.map((label, index) => `<button type="button" data-point="${index}">${label}</button>`).join('');
+    functionPreview.textContent = displayMath(`f(z) = ${rationalLatex(data.numerator, data.finite)}`);
+    const points = data.finite.map((point, index) => `<button type="button" data-point="${index}" aria-label="z = ${point.label}">${inlineMath(`z = ${complexLatex(point.value)}`)}</button>`);
+    points.push(`<button type="button" data-point="${data.finite.length}" aria-label="∞ 无穷远">${inlineMath(String.raw`\infty`)} 无穷远</button>`);
+    pointPicker.innerHTML = points.join('');
     const pointIndex = wasInfinity ? data.finite.length : data.finite.findIndex(point => point.label === previousLabel);
     renderPoint(Math.max(0, pointIndex));
     const poles = data.finite.filter(point => point.actualOrder > 0).length;
