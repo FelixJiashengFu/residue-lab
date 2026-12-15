@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { chromium, webkit, devices } from 'playwright';
 import axe from 'axe-core';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
@@ -13,13 +13,14 @@ process.env.PORT = '0';
 const {server} = await import('../serve.mjs');
 if (!server.listening) await once(server,'listening');
 const home = 'http://127.0.0.1:'+server.address().port+'/';
-const browser = await chromium.launch();
+const touch = process.argv.includes('--touch');
+const browser = await (touch ? webkit : chromium).launch();
 const errors = [];
 const offline = resolve('offline/留数实验室.html');
 const base = {locale:'zh-CN', reducedMotion:'reduce'};
 
-async function open(width, location=home) {
-  const p = await browser.newPage({...base, viewport:{width,height:900}});
+async function open(width, location=home, device) {
+  const p = await browser.newPage({...base, viewport:{width,height:900},...device});
   p.setDefaultTimeout(5000);
   p.on('pageerror',e=>errors.push(e.stack));
   p.on('console',msg=>{if(['error','warning'].includes(msg.type()))errors.push(msg.text().slice(0,300));});
@@ -402,7 +403,51 @@ async function fullCourse() {
   console.log('All examples, presets, questions and printable solutions OK at 320 px');
 }
 
-try {
+async function touchChecks() {
+  const urls=[home];
+  if (existsSync(offline)) urls.push(pathToFileURL(offline).href);
+  for (const profile of ['iPad Pro 11','iPad Pro 11 landscape','iPhone 13']) {
+    for (const url of urls) {
+      const p=await open(devices[profile].viewport.width, url, devices[profile]);
+      await checkPage(p);
+      const lines=await p.locator('.orbit-heading strong').evaluate(e=>e.offsetHeight/parseFloat(getComputedStyle(e).fontSize));
+      assert.ok(lines<2, 'The short lab label should fit on one line');
+      await p.tap('#orbit-flip');
+      assert.match(await math(p,'#orbit-integral'),/=-2/);
+      await p.tap('[data-orbit="10"]');
+      assert.match(await text(p,'#orbit-why'),/未定义/);
+      await p.locator('#orbit-plot').scrollIntoViewIfNeeded();
+      const box=await p.locator('#orbit-plot').boundingBox();
+      await p.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+      await p.waitForFunction(()=>document.querySelector('#orbit-input').value==='0');
+      await p.tap('.guide-options button:nth-child(3)');
+      await p.tap('#guide-next');
+      await p.tap('#open-directory');
+      await p.fill('#lookup','分子零点抵消分母');
+      await p.tap('a[href="#question-sine-order"]');
+      await p.getByRole('heading',{name:'分子零点抵消分母',exact:true}).waitFor();
+      await fields(p).nth(0).fill('3');
+      await fields(p).nth(1).fill('-1/6');
+      await p.tap('.practice-drill-form [type=submit]');
+      assert.equal(await p.getAttribute('.practice-drill-feedback','data-state'),'correct');
+      await p.reload();
+      await p.locator('#guide-question').waitFor();
+      assert.equal(await text(p,'[data-drill-total]'),'1 / 48');
+      await p.tap('.poly-fields button');
+      await p.fill('#exact-radius','1');
+      await p.tap('.exact-controls button');
+      assert.match(await text(p,'.exact-formula'),/未定义/);
+      await p.tap('[data-n="0"]');
+      await p.tap('[data-angle="360"]');
+      assert.match(await math(p,'#phase-live'),/=0/);
+      await checkPage(p);
+      await p.close();
+      console.log(profile,url===home?'web':'offline','OK');
+    }
+  }
+}
+
+async function chromiumChecks() {
   await sizes();
   const p=await open(390);
   await controls(p);
@@ -421,6 +466,11 @@ try {
     console.log('Offline HTML, network disabled OK');
   }
   if (process.argv.includes('--full')) await fullCourse();
+}
+
+try {
+  if (touch) await touchChecks();
+  else await chromiumChecks();
   assert.deepEqual(errors,[]);
 } finally {
   await browser.close();

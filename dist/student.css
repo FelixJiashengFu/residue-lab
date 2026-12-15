@@ -17,6 +17,7 @@ summary { cursor: pointer; }
   outline-offset: 3px;
 }
 :is(.sec-dark,.contour-section,.orbit-lab,#phasor-lab) :focus-visible { outline-color: var(--mint); }
+button { appearance: none; -webkit-appearance: none; }
 button:disabled { cursor: default; }
 .skip-link { position: fixed; left: 12px; top: -90px; z-index: 50; padding: 12px 16px; color: white; background: var(--ink); }
 .skip-link:focus { top: 8px; }
@@ -395,7 +396,7 @@ body:has(#directory[open]) { overflow:hidden; }
 :is(.katex-display,.wind-box,.exact-formula,.rational-equation-scroll):focus-visible { outline:2px solid #278080; outline-offset:-2px; }
 @media(max-width:760px) { .cheat-table { min-width:42rem; } }
 @media(min-width:1000px) and (max-width:1050px) { .nav { display:flex; gap:14px; } }
-@media(min-width:760px) and (max-width:1100px) { .orbit-heading strong { max-width:6em; font-size:14px; } }
+@media(min-width:760px) and (max-width:1100px) { .orbit-heading strong { white-space:nowrap; font-size:14px; } }
 
 .print-worksheet > :is(.site-header,.site-footer,.reading-progress,.skip-link,main) { display:none !important; }
 .print-worksheet #worksheet { display:block !important; }

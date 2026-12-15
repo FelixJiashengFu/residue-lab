@@ -109,6 +109,13 @@ npm run offline
 npm run check:browser -- --full
 ```
 
+若还要检查平板横竖屏和手机触控，可在生成离线版后使用 Playwright 的 WebKit 设备模拟。它不替代真机测试。
+
+```bash
+npx playwright install webkit
+npm run check:browser -- --touch
+```
+
 新增专题题目时编辑 [questions.js](dist/questions.js)，带练内容见 [lessons.js](dist/lessons.js)。网页数学表达式统一用 LaTeX，行内公式用 `\(...\)`，独立公式用 `\[...\]`。原生表单输入、无障碍名称和 SVG 坐标使用可读纯文本。KaTeX、字体和 [MIT 许可](dist/vendor/katex/LICENSE) 随网站提供。
 
 ## 延伸阅读
