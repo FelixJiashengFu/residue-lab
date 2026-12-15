@@ -1,121 +1,17 @@
+import {
+  fraction, rationalZero, complexZero, complexOne, multiplyFractions, negateFraction, add, negate,
+  subtract, multiply, magnitudeSquared, divide, isZero, parseFraction, parseComplex,
+  formatComplexWith, formatComplex
+} from './exact-complex.js';
+import { readPolynomials } from './polynomial-input.js';
+export { parseComplex, formatComplex } from './exact-complex.js';
+import { arrowTransform } from './geometry.js';
+
 // Coefficients in Q(i), with each real and imaginary component reduced independently.
 const MAX_COEFFICIENTS = 17;
 const MAX_FACTORS = 6;
 const MAX_ORDER = 8;
 const MAX_TOTAL_ORDER = 16;
-
-function fraction(numerator, denominator = 1n) {
-  if (denominator === 0n) throw new Error('分数的分母不能为 0');
-  if (numerator === 0n) return { numerator: 0n, denominator: 1n };
-  if (denominator < 0n) return fraction(-numerator, -denominator);
-
-  let a = numerator < 0n ? -numerator : numerator;
-  let b = denominator;
-  while (b !== 0n) {
-    const remainder = a % b;
-    a = b;
-    b = remainder;
-  }
-  return { numerator: numerator / a, denominator: denominator / a };
-}
-
-const rationalZero = fraction(0n);
-const rationalOne = fraction(1n);
-const complexZero = { re: rationalZero, im: rationalZero };
-const complexOne = { re: rationalOne, im: rationalZero };
-
-function addFractions(a, b) {
-  return fraction(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator);
-}
-
-function multiplyFractions(a, b) {
-  return fraction(a.numerator * b.numerator, a.denominator * b.denominator);
-}
-
-function divideFractions(a, b) {
-  return fraction(a.numerator * b.denominator, a.denominator * b.numerator);
-}
-
-function negateFraction(value) {
-  return { numerator: -value.numerator, denominator: value.denominator };
-}
-
-function add(a, b) {
-  return { re: addFractions(a.re, b.re), im: addFractions(a.im, b.im) };
-}
-
-function negate(value) {
-  return { re: negateFraction(value.re), im: negateFraction(value.im) };
-}
-
-function subtract(a, b) {
-  return add(a, negate(b));
-}
-
-function multiply(a, b) {
-  return {
-    re: addFractions(multiplyFractions(a.re, b.re), negateFraction(multiplyFractions(a.im, b.im))),
-    im: addFractions(multiplyFractions(a.re, b.im), multiplyFractions(a.im, b.re))
-  };
-}
-
-function magnitudeSquared(value) {
-  return addFractions(multiplyFractions(value.re, value.re), multiplyFractions(value.im, value.im));
-}
-
-function divide(a, b) {
-  const norm = magnitudeSquared(b);
-  const product = multiply(a, { re: b.re, im: negateFraction(b.im) });
-  return { re: divideFractions(product.re, norm), im: divideFractions(product.im, norm) };
-}
-
-function isZero(value) {
-  return value.re.numerator === 0n && value.im.numerator === 0n;
-}
-
-function parseFraction(text) {
-  if (/^[+-]?\d{1,8}$/.test(text)) return fraction(BigInt(text));
-
-  const ratio = text.match(/^([+-]?\d{1,8})\/(\d{1,8})$/);
-  if (ratio) return fraction(BigInt(ratio[1]), BigInt(ratio[2]));
-
-  const decimal = text.match(/^([+-]?)(\d{0,8})\.(\d{1,8})$/);
-  if (decimal) {
-    const [, sign, whole, places] = decimal;
-    return fraction(BigInt(sign + whole + places), 10n ** BigInt(places.length));
-  }
-  throw new Error('请输入整数、分数、小数或形如 1/2−i 的复数（各数字部分最多 8 位）');
-}
-
-export function parseComplex(input) {
-  const text = input.normalize('NFKC').replaceAll('−', '-').replace(/\s/g, '');
-  if (!text.endsWith('i')) return { re: parseFraction(text), im: rationalZero };
-
-  const withoutI = text.slice(0, -1);
-  const imaginaryStart = withoutI.slice(1).search(/[+-]/) + 1;
-  const realPart = imaginaryStart ? withoutI.slice(0, imaginaryStart) : '0';
-  const imaginaryPart = withoutI.slice(imaginaryStart);
-  const imaginaryCoefficient = ['', '+', '-'].includes(imaginaryPart) ? imaginaryPart + '1' : imaginaryPart;
-  return { re: parseFraction(realPart), im: parseFraction(imaginaryCoefficient) };
-}
-
-function formatFraction(value) {
-  const numerator = String(value.numerator).replace('-', '−');
-  return value.denominator === 1n ? numerator : `${numerator}/${value.denominator}`;
-}
-
-function formatComplexWith(value, formatPart, minus) {
-  if (value.im.numerator === 0n) return formatPart(value.re);
-  const negative = value.im.numerator < 0n;
-  const magnitude = negative ? negateFraction(value.im) : value.im;
-  const unit = (magnitude.numerator === magnitude.denominator ? '' : formatPart(magnitude)) + 'i';
-  if (value.re.numerator === 0n) return (negative ? minus : '') + unit;
-  return formatPart(value.re) + (negative ? ` ${minus} ` : ' + ') + unit;
-}
-
-export function formatComplex(value) {
-  return formatComplexWith(value, formatFraction, '−');
-}
 
 // Multiply a Taylor polynomial by constant + linear·w, dropping powers above the cutoff.
 function multiplyLinear(coefficients, constant, linear, cutoff) {
@@ -316,7 +212,7 @@ function rationalLatex(numerator, factors) {
 function presetButton(preset, index) {
   const numerator = parseNumerator(preset.numerator);
   const { factors } = parseFactors(preset.factors.map(([point, order]) => ({ point, order })));
-  return `<button type="button" data-preset="${index}" aria-label="${preset.title}" aria-pressed="false">
+  return `<button type="button" data-preset="${index}" aria-pressed="false">
     <span>${preset.title}</span>
     <span class="rational-preset-formula">${inlineMath(rationalLatex(numerator, factors))}</span>
   </button>`;
@@ -359,7 +255,7 @@ function finiteDetail(point, data) {
   const coefficientRows = point.quotient.slice(0, point.order).map((value, index) => {
     const power = index - point.order;
     const residueRow = power === -1;
-    return `<tr${residueRow ? ' class="rational-residue-row"' : ''}><th scope="row">${inlineMath(powerLatex('w', power))}</th><td>${inlineMath(complexLatex(value))}</td><td>${residueRow ? '留数' : '主部系数'}</td></tr>`;
+    return `<tr${residueRow ? ' class="rational-residue-row"' : ''}><th scope="row"><span class="sr-only">w 的 ${power} 次幂</span>${inlineMath(powerLatex('w', power))}</th><td>${inlineMath(complexLatex(value))}</td><td>${residueRow ? '留数' : '主部系数'}</td></tr>`;
   }).join('');
   const removedPower = powerLatex('w', point.order);
   return `
@@ -415,6 +311,152 @@ function infinityDetail(data) {
     <div class="rational-equation-scroll">${displayMath(check)}</div>`;
 }
 
+// Compare squared distances as rational numbers, including arbitrarily close boundary cases.
+// The result is stored as the complex coefficient of π, so no floating point is needed.
+export function analyzeCircle(data, centerText, radiusText, turns) {
+  let center, radius;
+  try { center = parseComplex(centerText); }
+  catch (error) { throw new Error('圆心输入有误。' + error.message); }
+  try { radius = parseFraction(radiusText.trim().normalize('NFKC').replaceAll('−','-')); }
+  catch { throw new Error('半径请填正整数、分数或小数，分母不能为零。'); }
+  if (radius.numerator <= 0n) throw new Error('半径必须大于零。');
+  if (!Number.isSafeInteger(turns) || !turns || Math.abs(turns)>3) throw new Error('请选择一到三圈和绕行方向。');
+  const square = multiplyFractions(radius,radius);
+  const rows = data.finite.map(point => {
+    const delta = subtract(point.value,center);
+    const distance = magnitudeSquared(delta);
+    const diff = distance.numerator*square.denominator - square.numerator*distance.denominator;
+    const position = diff < 0n ? 'inside' : diff > 0n ? 'outside' : 'boundary';
+    const crossing = position === 'boundary' && point.actualOrder > 0;
+    const weight = crossing ? null : position === 'inside' && point.actualOrder ? turns : 0;
+    const contribution = crossing ? null : multiply(point.residue,{ re: fraction(BigInt(weight)), im: rationalZero });
+    return { point, delta, distance, position, contribution };
+  });
+  const valid = rows.every(row => row.contribution !== null);
+  const sum = valid ? rows.reduce((acc,row)=>add(acc,row.contribution),complexZero) : null;
+  const coefficient = valid ? multiply(sum,{re:rationalZero,im:fraction(2n)}) : null;
+  return { center, radius, square, rows, turns, sum, coefficient };
+}
+
+const circleEditor = String.raw`
+  <section class="exact-circle" id="exact-circle" aria-labelledby="exact-heading">
+    <div>
+      <h3 id="exact-heading">对这个函数做圆周积分</h3>
+      <div id="circle-function" class="rational-equation-scroll"></div>
+      <p>路径取 \(|z-c|=r\)。输入复圆心和正半径，比较距离平方，避免小数舍入把极点误判在圆周上。</p>
+    </div>
+    <form class="exact-controls" aria-label="精确圆周积分">
+      <label>圆心 \(c\)<input id="exact-center" type="text" value="0" maxlength="72" autocomplete="off" spellcheck="false"></label>
+      <label>半径 \(r\)<input id="exact-radius" type="text" value="1/2" maxlength="24" autocomplete="off"></label>
+      <label>有向圈数<select id="exact-turns">
+        <option value="1">逆时针 1 圈</option><option value="2">逆时针 2 圈</option><option value="3">逆时针 3 圈</option>
+        <option value="-1">顺时针 1 圈</option><option value="-2">顺时针 2 圈</option><option value="-3">顺时针 3 圈</option>
+      </select></label>
+      <button type="submit" class="button button-dark">计算积分</button>
+    </form>
+    <p class="exact-notice" role="status"></p>
+    <div class="exact-body">
+      <figure><svg id="exact-plot" viewBox="0 0 320 292" role="img" aria-label="以圆心为原点的围道与各点相对位置，编号见表"></svg>
+        <figcaption>以圆心为参照，点号对应表格。图形按比例缩放，极近的点可能重叠，请以表格的精确比较为准。</figcaption>
+      </figure>
+      <div class="exact-result"></div>
+    </div>
+  </section>`;
+
+function circlePicture({rows,radius,turns}) {
+  const fromFraction = v => Number(v.numerator)/Number(v.denominator);
+  const r = fromFraction(radius);
+  const scale = 119/Math.max(r, ...rows.map(row => Math.sqrt(fromFraction(row.distance))));
+  const markers = rows.map(({point,position,delta},i) => {
+    const x = 160 + scale*fromFraction(delta.re);
+    const y = 146 - scale*fromFraction(delta.im);
+    const color = !point.actualOrder ? '#d0d5df' : position==='boundary' ? '#ffbf52' :
+      position==='inside' ? '#ff8f6a' : '#9fe7d9';
+    return `<g transform="translate(${x} ${y})"><circle r="6" fill="${color}" stroke="#121923" stroke-width="2"/>
+      <text x="9" y="-8" fill="${color}" font-size="15">${i+1}</text></g>`;
+  });
+  return `<path d="M13 146H307 M160 8V284" stroke="#50616c"/>
+    <circle cx="160" cy="146" r="${r*scale}" stroke="#7edacb" stroke-width="2" fill="#7edacb18"/>
+    ${r*scale>12 ? `<path d="M-8 -5 4 0 -8 5" transform="${arrowTransform(160,146,r*scale,Math.sign(turns))}" stroke="#7edacb" fill="none" stroke-width="2.5"/>` : ''}
+    <text x="146" y="161" font-size="14" font-style="italic" fill="#d6dfe1">c</text>
+    ${markers.join('')}`;
+}
+
+function integralLatex(coefficient) {
+  const terms = [];
+  for (const [value,unit] of [[coefficient.re,''],[coefficient.im,'i']]) {
+    if (!value.numerator) continue;
+    const negative = value.numerator < 0n;
+    const magnitude = negative ? negateFraction(value) : value;
+    const size = magnitude.numerator === magnitude.denominator ? '' : fractionLatex(magnitude);
+    const sign = negative ? '-' : terms.length ? '+' : '';
+    terms.push(String.raw`${sign}${size}\pi ${unit}`);
+  }
+  return terms.join('') || '0';
+}
+
+function circleDetails({rows, square, sum, coefficient}) {
+  const tags = {inside:'圈内', outside:'圈外', boundary:'圆周上'};
+  const table = rows.map(({point, distance, position, contribution},i) => {
+    const symbol = {inside:'\\lt',outside:'\\gt',boundary:'='}[position];
+    const comparison = inlineMath(`${fractionLatex(distance)} ${symbol} ${fractionLatex(square)}`);
+    return `<tr>
+      <th scope="row">${i+1}　${inlineMath(complexLatex(point.value))}</th>
+      <td>${comparison}</td>
+      <td>${tags[position]}${point.actualOrder ? '' : ' · 可去'}</td>
+      <td>${inlineMath(complexLatex(point.residue))}</td>
+      <td>${contribution ? inlineMath(complexLatex(contribution)) : '未定义'}</td></tr>`;
+  }).join('');
+  const result = sum === null ? '<strong>圆周穿过极点，普通围道积分未定义。</strong> 移动圆心或改变半径再试。' :
+    `加权留数和 ${inlineMath('S='+complexLatex(sum))}
+      ${displayMath(String.raw`\oint_C f(z)\,\mathrm dz=2\pi i S=${integralLatex(coefficient)}`)}`;
+  return `${rows.length ? `<div class="rational-equation-scroll" tabindex="0" role="region" aria-label="距离和贡献表">
+    <table class="rational-coefficients"><thead><tr><th>点号与中心</th><th>${inlineMath('|a-c|^2')} 与 ${inlineMath('r^2')}</th><th>位置</th><th>留数</th><th>加权贡献</th></tr></thead>
+    <tbody>${table}</tbody></table></div>` : '<p>多项式在整个复平面解析，闭路积分为零。</p>'}
+    ${rows.some(row=>!row.point.actualOrder) ? '<p>可去奇点按补值后的解析延拓计算，即使落在圆周上也没有极点贡献。</p>' : ''}
+    <p>圈内每个极点的留数乘上有向圈数，再相加。顺时针取负，逆时针取正。</p>
+    <div class="exact-formula" role="status">${result}</div>`;
+}
+
+function mountCircle(section) {
+  const editor = section.querySelector('.exact-controls');
+  const notice = section.querySelector('.exact-notice');
+  const body = section.querySelector('.exact-body');
+  let data;
+  function render() {
+    if (!data) return;
+    try {
+      const result = analyzeCircle(data,editor.querySelector('#exact-center').value,
+        editor.querySelector('#exact-radius').value,Number(editor.querySelector('#exact-turns').value));
+      notice.textContent = '';
+      body.hidden = false;
+      body.querySelector('svg').innerHTML = circlePicture(result);
+      body.querySelector('.exact-result').innerHTML = circleDetails(result);
+    } catch (error) {
+      notice.textContent = error.message;
+      body.hidden = true;
+    }
+  }
+  editor.addEventListener('submit', event => { event.preventDefault(); render(); });
+  editor.addEventListener('input', () => {
+    if (!data) return;
+    notice.textContent = '路径已修改，点击「计算积分」更新结果。';
+    body.hidden = true;
+  });
+  return value => {
+    data = value;
+    section.querySelector('#circle-function').textContent = data ?
+      inlineMath(String.raw`\displaystyle f(z)=${rationalLatex(data.numerator,data.finite)}`) : '';
+    editor.querySelector('button').disabled = !data;
+    if (data) render();
+    else {
+      notice.textContent = '函数已修改，请先在上方重新计算留数。';
+      body.hidden = true;
+    }
+  };
+}
+
+
 function mountRationalLab(section) {
   section.innerHTML = `
     <div class="section-wrap">
@@ -422,6 +464,25 @@ function mountRationalLab(section) {
         <h2 id="rational-lab-title">精确留数计算台</h2>
         <p>输入一个有理函数，查看各点的洛朗主部、实际极点阶数和无穷远留数。实部和虚部都用精确分数运算。</p>
       </div>
+      <form class="polynomial-entry" aria-label="按算式填写有理函数">
+        <h3>直接写分子和分母</h3>
+        <p>试试下方算式。载入后会自动拆成系数和线性因子，也可以直接在下方手填。</p>
+        <div class="poly-fields">
+          <label>分子算式<input name="top" type="text" value="z+2" maxlength="160" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <label>分母算式<input name="bottom" type="text" value="z^2+1" maxlength="160" autocomplete="off" spellcheck="false" autocapitalize="off"></label>
+          <button class="button button-dark" type="submit">载入并计算</button>
+        </div>
+        <details><summary>输入示例与适用范围</summary>
+          <p>支持 <code>z</code>、<code>i</code>、括号、乘法、非负整数次幂与分数系数。用 <code>1/2*z</code> 表示 ${inlineMath('z/2')}。高次分母请写成一次、二次因子及其幂的乘积，根的实部与虚部须为有理数。超出范围时不会用近似根代替。</p>
+          <div class="poly-samples">
+            <button type="button" data-top="z^2-1" data-bottom="(z-1)^2">约分降阶</button>
+            <button type="button" data-top="1" data-bottom="z(z-1)(z+2)">三个极点</button>
+            <button type="button" data-top="z+2" data-bottom="z^2+1">共轭复根</button>
+            <button type="button" data-top="1" data-bottom="(z^2+4)^2">重复二次因子</button>
+          </div>
+        </details>
+        <p class="poly-message" role="status"></p>
+      </form>
       <div class="rational-workbench">
         <form class="rational-editor" novalidate>
           <h3>定义函数</h3>
@@ -452,9 +513,12 @@ function mountRationalLab(section) {
           </div>
         </div>
       </div>
+      ${circleEditor}
     </div>`;
 
-  const form = section.querySelector('form');
+  const updateCircle = mountCircle(section);
+  const rendered = section.querySelector('.rational-rendered');
+  const form = section.querySelector('.rational-editor');
   const numerator = section.querySelector('#rational-numerator');
   const factorList = section.querySelector('#rational-factor-list');
   const addButton = section.querySelector('#rational-add-factor');
@@ -496,6 +560,9 @@ function mountRationalLab(section) {
   }
 
   function showPending() {
+    message.textContent = '';
+    rendered.hidden = true;
+    updateCircle(null);
     setPreset(-1);
     status.textContent = '输入已修改。点击「计算留数」更新下方结果。';
     errorNotice.hidden = true;
@@ -517,6 +584,8 @@ function mountRationalLab(section) {
         order: row.querySelector('.rational-order').value
       })));
     } catch (error) {
+      rendered.hidden = true;
+      updateCircle(null);
       errorNotice.textContent = error.message;
       errorNotice.hidden = false;
       return;
@@ -525,6 +594,8 @@ function mountRationalLab(section) {
     const previousLabel = resetPoint ? undefined : data?.finite[selectedPoint]?.label;
     const wasInfinity = !resetPoint && selectedPoint === data?.finite.length;
     data = nextData;
+    rendered.hidden = false;
+    updateCircle(data);
     errorNotice.hidden = true;
     functionPreview.textContent = displayMath(`f(z) = ${rationalLatex(data.numerator, data.finite)}`);
     const points = data.finite.map((point, index) => `<button type="button" data-point="${index}" aria-label="z = ${point.label}">${inlineMath(`z = ${complexLatex(point.value)}`)}</button>`);
@@ -536,7 +607,42 @@ function mountRationalLab(section) {
     status.textContent = `找到 ${poles} 个有限极点。选择展开点查看计算步骤。`;
   }
 
+  const expression = section.querySelector('.polynomial-entry');
+  const message = expression.querySelector('.poly-message');
+  expression.addEventListener('submit', event => {
+    event.preventDefault();
+    let input;
+    try {
+      input = readPolynomials(expression.elements.top.value,expression.elements.bottom.value);
+      analyzeRational(input.numerator,input.factors);
+    } catch (error) {
+      message.textContent = error.message + ' 本次算式未载入。';
+      message.dataset.state = 'error';
+      return;
+    }
+    setPreset(-1);
+    numerator.value = input.numerator;
+    factorList.replaceChildren();
+    input.factors.forEach(({point,order}) => appendFactor(point,order));
+    calculate(true);
+    message.dataset.state = 'success';
+    const normal = isZero(subtract(input.leading,complexOne)) ? '' :
+      `已将分子分母同时除以分母的首项系数 ${inlineMath(complexLatex(input.leading))}。`;
+    message.textContent = normal + `已载入下方计算台。分母有 ${data.finite.length} 个不同的零点，约分后的实际阶数见展开结果。`;
+    section.querySelector('.rational-output').scrollIntoView({block:'start'});
+  });
+  expression.addEventListener('input', () => {
+    message.dataset.state = '';
+    message.textContent = '尚未载入。下方计算台保留原函数。';
+  });
+  expression.querySelectorAll('[data-top]').forEach(button => button.addEventListener('click', () => {
+    expression.elements.top.value=button.dataset.top;
+    expression.elements.bottom.value=button.dataset.bottom;
+    expression.requestSubmit();
+  }));
+
   function loadPreset(index) {
+    message.textContent = '';
     const preset = PRESETS[index];
     setPreset(index);
     numerator.value = preset.numerator;

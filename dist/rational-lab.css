@@ -375,3 +375,59 @@
     color: #000;
   }
 }
+
+.exact-circle {
+  background:#fffdf8; border-radius:14px; border:1px solid var(--line);
+  padding:clamp(16px,3vw,28px); margin-top:20px;
+}
+.exact-circle h3 { font-size:21px; margin:0 0 8px; }
+.exact-circle p,.exact-circle figcaption { font-size:14px; line-height:1.7; color:#505d68; }
+.exact-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; align-items:end; gap:14px; }
+.exact-controls label { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px; font-size:14px; font-weight:600; }
+.exact-controls input,.exact-controls select {
+  width:100%; min-height:46px; padding:10px; background:white; color:var(--ink);
+  border:1px solid #aba497; border-radius:7px; font-size:16px;
+}
+.exact-notice:not(:empty) { margin:14px 0 0; color:var(--orange-dark); font-weight:600; }
+.exact-body { display:grid; grid-template-columns:minmax(235px,30%) minmax(0,1fr); gap:24px; margin-top:20px; }
+.exact-body figure { margin:0; }
+.exact-body figcaption { margin-top:10px; font-size:13px; }
+#exact-plot { display:block; width:100%; background:var(--ink); border-radius:8px; }
+.exact-body table { white-space:nowrap; font-size:14px; }
+.exact-result { min-width:0; }
+.exact-formula { background:#ede8de; padding:15px; font-size:16px; border-left:4px solid var(--orange); line-height:1.7; overflow:auto; }
+.exact-formula strong { color:var(--orange-dark); }
+@media(max-width:850px) {
+  .exact-controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .exact-body { grid-template-columns:minmax(0,1fr); gap:14px; }
+  #exact-plot { max-width:320px; margin:auto; }
+}
+@media(max-width:480px) {
+  .exact-controls button { padding-inline:8px; }
+  .exact-controls select { padding-inline:5px; }
+  .exact-body table { font-size:13px; }
+}
+
+.polynomial-entry {
+  background:#fffdf8; border-radius:14px; border:1px solid var(--line);
+  padding:clamp(16px,3vw,28px); margin-bottom:20px;
+}
+.polynomial-entry h3 { margin:0 0 8px; font-size:21px; }
+.polynomial-entry p { font-size:14px; line-height:1.8; color:var(--muted); }
+.poly-fields { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:14px; align-items:end; }
+.poly-fields label { display:grid; gap:8px; font-weight:600; font-size:14px; }
+.poly-fields input { width:100%; min-width:0; background:#fff; border:1px solid #b7ac9f; padding:12px; border-radius:7px; font:16px var(--mono); }
+.polynomial-entry summary { margin-top:8px; padding:10px 0; font-weight:600; font-size:14px; }
+.poly-samples { display:flex; flex-wrap:wrap; gap:8px; }
+.poly-samples button { font-size:14px; padding:9px 12px; border:1px solid #a59a8d; background:var(--paper); border-radius:7px; min-height:42px; }
+.poly-samples button:hover { border-color:var(--orange-dark); }
+.polynomial-entry .poly-message { margin:8px 0 0; }
+.poly-message:empty { display:none; }
+.poly-message[data-state="error"] { color:var(--orange-dark); }
+.poly-message[data-state="success"] { color:var(--green); }
+@media(max-width:660px) {
+  .poly-fields { grid-template-columns:minmax(0,1fr); }
+}
+
+#circle-function { font-size:19px; margin-bottom:10px; padding-block:8px; }
+.rational-output { scroll-margin-top:10px; }

@@ -1,6 +1,5 @@
-(() => {
-  const mount = document.getElementById('advanced-examples');
-  if (!mount) return;
+import { read, write, savePosition } from './notebook.js';
+const mount = document.getElementById('advanced-examples');
 
   const subjects = {
     integral: '实积分',
@@ -9,7 +8,7 @@
   };
 
   const tex = String.raw;
-  const workedExamples = [
+  export const workedExamples = [
     {
       id: 'sech-rectangle',
       subject: 'integral',
@@ -72,8 +71,8 @@
       subject: 'integral',
       title: '三角有理式的单位圆代换',
       keywords: '三角 有理 单位圆 参数 余弦 cos z=e^(iθ)',
-      question: tex`对实数 \(a>\lvert b\rvert\)，求 \(\displaystyle\int_{0}^{2\pi}\frac{\mathrm{d}\theta}{a+b\cos\theta}\)。`,
-      hint: '代换后会出现两个互为倒数的根。判断哪个在单位圆内。',
+      question: tex`对实数 \(a,b\) 满足 \(a>\lvert b\rvert\)，求 \(\displaystyle\int_{0}^{2\pi}\frac{\mathrm{d}\theta}{a+b\cos\theta}\)。`,
+      hint: '若 \(b=0\) 可直接积分。否则代换后会出现两个互为倒数的根，判断哪个在单位圆内。',
       steps: [
         ['改写成围道积分', tex`令 \(z=e^{i\theta}\)，则 \(\cos\theta=(z+1/z)/2\)，\(\mathrm{d}\theta=\mathrm{d}z/(iz)\)。原积分变成单位圆上的逆时针积分。`, tex`\[\oint_{\lvert z\rvert=1}\frac{2\,\mathrm{d}z}{i(bz^2+2az+b)}\]`],
         ['辨认圈内根', tex`\(b=0\) 时原积分等于 \(2\pi/a\)。\(b\ne0\) 时，令 \(\Delta=a^2-b^2>0\)，两根为 \((-a\pm\sqrt{\Delta})/b\)。取加号的根 \(z_+\) 的模为 \(\lvert b\rvert/(a+\sqrt{\Delta})<1\)，另一根由根积为 \(1\) 知在圆外。`, tex`\[z_+=\frac{-a+\sqrt{\Delta}}{b}\]`],
@@ -179,6 +178,9 @@
     }
   ];
 
+const followUps = ['sech-scale','keyhole-integral','principal-value','fourier-cos','trig-unit-circle','quartic-real',
+  'annulus-coefficient','sine-order','infinity-both','argument-principle','rouche-count','infinity-pair'];
+(() => {
   mount.innerHTML = `
     <div class="section-wrap">
       <div class="section-heading">
@@ -211,7 +213,9 @@
   const list = mount.querySelector('#worked-list');
   const rail = mount.querySelector('.worked-rail');
   const detail = mount.querySelector('#worked-detail');
-  const revealedById = new Map();
+  const saved = read('advanced', {});
+  const revealedById = new Map(workedExamples.map(({id,steps})=>[id,
+    Number.isInteger(saved[id]) && saved[id]>=0 && saved[id]<=steps.length ? saved[id] : 0]));
   let currentId;
   let displayedId;
 
@@ -252,6 +256,7 @@
         <span class="worked-progress" role="status" aria-atomic="true"></span>
       </div>
       <ol class="worked-steps" id="worked-steps"></ol>
+      <a class="practice-link" href="#question-${followUps[workedExamples.indexOf(example)]}">独立练一道相关题 →</a>
     `;
 
     article.querySelector('.worked-category').textContent = subjects[example.subject];
@@ -277,8 +282,12 @@
     const toggle = article.querySelector('.worked-toggle');
     const progress = article.querySelector('.worked-progress');
 
-    function showSteps(revealed) {
+    function showSteps(revealed, save = true) {
       revealedById.set(example.id, revealed);
+      if (save) {
+        write('advanced',Object.fromEntries(revealedById));
+        savePosition('worked-' + example.id,'继续进阶例题');
+      }
       stepList.hidden = revealed === 0;
       stepItems.forEach((item, index) => {
         item.hidden = index >= revealed;
@@ -299,7 +308,7 @@
       showSteps(complete ? 0 : stepItems.length);
     });
 
-    showSteps(revealedById.get(example.id) ?? 0);
+    showSteps(revealedById.get(example.id) ?? 0, false);
     detail.append(article);
   }
 

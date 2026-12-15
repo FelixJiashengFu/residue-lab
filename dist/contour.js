@@ -270,7 +270,7 @@ function mountWindingLab(root) {
     element('plot').innerHTML = circles.map(drawCircle).join('') + drawPoles(rows);
     element('rows').innerHTML = rows.map(({ pole, counts, count, weighted }) => `
       <tr>
-        <th scope="row">${math(complexLatex(pole.x, pole.y))}</th>
+        <th scope="row"><span class="sr-only">极点 ${pole.label}</span>${math(complexLatex(pole.x, pole.y))}</th>
         ${counts.map((value) => value === null
           ? '<td class="winding-hit">穿过极点</td>'
           : `<td>${math(formatWinding(value))}</td>`).join('')}

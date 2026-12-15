@@ -14,7 +14,7 @@ const mime = {
 const port = Number(process.env.PORT || 8000);
 const host = process.env.HOST || '127.0.0.1';
 
-http.createServer(async (request, response) => {
+export const server = http.createServer(async (request, response) => {
   const pathname = new URL(request.url, 'http://localhost').pathname;
   const target = path.resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
   if (!target.startsWith(root + path.sep)) {
@@ -27,4 +27,4 @@ http.createServer(async (request, response) => {
   } catch {
     response.writeHead(404).end('Not found');
   }
-}).listen(port, host, () => console.log(`Listening on http://${host}:${port}`));
+}).listen(port, host, () => console.log(`Listening on http://${host}:${server.address().port}`));

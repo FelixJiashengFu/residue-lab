@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { analyzeRational, formatComplex, parseComplex } from '../dist/rational-lab.js';
+import { analyzeCircle, analyzeRational, formatComplex, parseComplex } from '../dist/rational-lab.js';
 
 const factor = (point, order = 1) => ({ point, order });
 const residues = result => result.finite.map(point => formatComplex(point.residue));
@@ -79,4 +79,32 @@ test('rejects malformed values and out-of-range inputs with field context', () =
   assert.throws(() => analyzeRational('1', [factor('1/0')]), /第 1 行中心.*分母不能为 0/);
   assert.throws(() => analyzeRational('1', [factor('1', 0)]), /第 1 行重数/);
   assert.throws(() => analyzeRational('1', [factor('1', 8), factor('2', 8), factor('3')]), /分母总次数最多/);
+});
+
+test('circle integral uses signed turns, including complex multiplication by 2i', () => {
+  const data = analyzeRational('1, 2', [factor('i'),factor('-i')]);
+  const result = analyzeCircle(data,'i','1/3',-2);
+  assert.deepEqual(result.rows.map(r=>r.position),['inside','outside']);
+  assert.equal(formatComplex(result.sum),'−1 + 2i');
+  assert.equal(formatComplex(result.coefficient),'−4 − 2i');
+  assert.equal(formatComplex(analyzeCircle(data,'0','2',3).coefficient),'6i');
+});
+
+test('a genuine pole on the circle is undefined, including one with zero residue', () => {
+  const data = analyzeRational('1',[factor('3/5+4/5i',2)]);
+  assert.equal(analyzeCircle(data,'0','1',1).coefficient,null);
+  const cancelled=analyzeRational('1,-1',[factor('1'),factor('0')]);
+  assert.equal(formatComplex(analyzeCircle(cancelled,'0','1',1).coefficient),'2i');
+  assert.equal(formatComplex(analyzeCircle(analyzeRational('1, 2',[]),'1','2',1).coefficient),'0');
+});
+
+test('squared distances decide even sub-floating-point differences at the boundary', () => {
+  const data=analyzeRational('1',[factor('1+0.00000001i')]);
+  assert.equal(Math.hypot(1,1e-8),1);
+  assert.equal(analyzeCircle(data,'0','1',1).rows[0].position,'outside');
+  assert.equal(analyzeCircle(data,'0.00000001i','1',1).rows[0].position,'boundary');
+  assert.equal(analyzeCircle(data,'0.00000001','1',1).rows[0].position,'inside');
+  for(const radius of ['0','i','-1','1/0','0.0']) assert.throws(()=>analyzeCircle(data,'0',radius,1),/半径/);
+  assert.throws(()=>analyzeCircle(data,'xyz','1',1),/圆心/);
+  assert.throws(()=>analyzeCircle(data,'i','1',0),/圈/);
 });

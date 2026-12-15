@@ -1,3 +1,7 @@
+import { parseNumber, matches } from './answers.js';
+import { read, write, savePosition } from './notebook.js';
+import { arrowTransform } from './geometry.js';
+
 const byId = (id) => document.getElementById(id);
 
 const inlineTex = (expression) => String.raw`\(${expression}\)`;
@@ -7,6 +11,7 @@ const termStories = {
   minus2: { label: '这一项会消失', symbol: '0', text: String.raw`\(\oint \frac{a_{-2}}{(z-z_0)^2}\,\mathrm{d}z=0\)。它绕了一圈，正负贡献刚好抵消。` },
   minus1: { label: '被圈出来的主角', symbol: 'a_{-1}', text: String.raw`这一项的绕圈积分是 \(2\pi i\,a_{-1}\)。因此 \(\operatorname{Res}(f,z_0)=a_{-1}\)。` },
   zero: { label: '常数项也会消失', symbol: '0', text: String.raw`\(\oint a_0\,\mathrm{d}z=0\)。闭合路径回到起点，常数项没有留下净贡献。` },
+  plus2: { label: '转三圈也会抵消', symbol: '0', text: String.raw`在单位圆的参数化下，\((z-z_0)^2\mathrm dz\) 对应的方向转三圈。整圈积分仍为 \(0\)。` },
   plus1: { label: '正幂项也会消失', symbol: '0', text: String.raw`\(\oint a_1(z-z_0)\,\mathrm{d}z=0\)。正幂项转一圈同样抵消，只有 \(-1\) 次幂留得下来。` }
 };
 
@@ -124,24 +129,41 @@ function playStep(t) {
   if (!playing) return;
   const phase = (t - playStart) / 7000;
   const v = Math.round(90 - 50 * Math.cos(phase * 2 * Math.PI));
-  slider.value = String(Math.max(40, Math.min(140, v)));
-  updateContour();
+  if (slider.valueAsNumber !== v) {
+    slider.value = String(v);
+    updateContour();
+  }
   playRAF = requestAnimationFrame(playStep);
 }
 function updateContour() {
   const F = LAB_FUNCS[labFunc];
+  const directionText = labDir === 1 ? '逆时针' : '顺时针';
+  const centered = labFunc === 'C';
+  const critical = !centered && slider.valueAsNumber === 100;
+  updateContourText(byId('plot-heading'), '复平面 · ' + directionText);
+  updateContourText(byId('radius-tick'), centered ? '极点始终在圆心' : String.raw`\(r=1\) 时经过极点`);
+  updateContourText(byId('slider-help'), centered ? '用左右方向键改变半径，极点始终在圆心。' : '用左右方向键改变半径。半径为 1 时路径穿过极点，积分未定义。');
+  slider.setAttribute('aria-valuetext', (slider.valueAsNumber / 100).toFixed(2) + (critical ? '，路径穿过极点' : ''));
+  byId('contour-plot').setAttribute('aria-label', `圆心为 ${centered?1:0}，${directionText}，半径 ${slider.getAttribute('aria-valuetext')}。`);
+  byId('circle-direction').setAttribute('transform', arrowTransform(...F.center,slider.valueAsNumber,labDir,Math.PI*0.72));
+  const hasCenterPole = labFunc !== 'B';
+  byId('center-dot').setAttribute('opacity',hasCenterPole?'1':'0');
+  byId('center-halo').setAttribute('opacity',hasCenterPole?'.16':'0');
+  byId('pole-a').setAttribute('fill','#fc8059');
+  byId('pole-a-halo').setAttribute('fill','#fc8059');
+  document.querySelectorAll('[data-radius]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.radius === slider.value)));
   const rPx = Number(slider.value);
   const radius = rPx / 100;
-  byId('radius-output').textContent = radius.toFixed(2);
+  updateContourText(byId('radius-output'), radius.toFixed(2));
   const circle = byId('contour-circle');
   circle.setAttribute('cx', String(F.center[0])); circle.setAttribute('cy', String(F.center[1]));
   circle.setAttribute('r', String(rPx));
   byId('center-halo').setAttribute('cx', String(F.center[0])); byId('center-halo').setAttribute('cy', String(F.center[1]));
   byId('center-dot').setAttribute('cx', String(F.center[0])); byId('center-dot').setAttribute('cy', String(F.center[1]));
   const rl = byId('radius-label');
-  rl.textContent = 'r = ' + radius.toFixed(2);
-  rl.setAttribute('x', String(Math.min(F.center[0] + rPx * 0.55, 420)));
-  rl.setAttribute('y', String(Math.max(F.center[1] - rPx * 0.8, 35)));
+  updateContourText(rl,'r = ' + radius.toFixed(2));
+  rl.setAttribute('x', String(F.center[0]+rPx*0.77+8));
+  rl.setAttribute('y', String(F.center[1]-rPx*0.65));
   hidePoleDot('pole-a'); hidePoleDot('pole-one');
   const rows = [byId('pole-zero-row'), byId('pole-one-row')];
   let onLine = false;
@@ -161,26 +183,26 @@ function updateContour() {
       row.classList.toggle('inside', isIn);
       updateContourText(row.children[1], inlineTex(pole.label));
       updateContourText(row.children[2], inlineTex(String.raw`\operatorname{Res}=${pole.res}`));
-      row.children[3].textContent = isOn ? '线上' : isIn ? '圈内' : '圈外';
+      updateContourText(row.children[3],isOn ? '线上' : isIn ? '圈内' : '圈外');
     }
     const lab = byId(idx === 0 ? 'pole-a-label' : 'pole-b-label');
-    if (lab) { lab.textContent = pole.txt; lab.setAttribute('x', String(pole.txtXY[0])); lab.setAttribute('y', String(pole.txtXY[1])); }
+    if (lab) { updateContourText(lab, pole.txt); lab.setAttribute('x', String(pole.txtXY[0])); lab.setAttribute('y', String(pole.txtXY[1])); }
   });
   for (let i = F.poles.length; i < 2; i += 1) {
     if (rows[i]) rows[i].style.display = 'none';
     const lab = byId(i === 0 ? 'pole-a-label' : 'pole-b-label');
-    if (lab) lab.textContent = '';
+    if (lab) updateContourText(lab, '');
   }
   updateContourText(byId('decomp-line'), F.decomp);
   const dirNote = labDir < 0 ? ' 顺时针绕行，整圈积分变号。' : '';
   if (onLine) {
     // 数学彩蛋：边界上的极点就像坐在门槛上的客人，留数定理不替它安排座位。
     updateContourText(byId('case-title'), '围道穿过奇点');
-    byId('case-pill').textContent = '边界警报';
+    updateContourText(byId('case-pill'),'边界警报');
     updateContourText(byId('integral-result'), '未定义');
     byId('integral-result').classList.add('undefined');
     updateContourText(byId('result-detail'), String.raw`\(f\) 在路径上有奇点，通常的围道积分不存在。`);
-    updateLabComment('圈线正好压在奇点上，不能直接套留数定理。先把它移进或移出。' + dirNote);
+    updateLabComment('圈线正好压在奇点上，不能直接套留数定理。先把它移进或移出。');
     return;
   }
   byId('integral-result').classList.remove('undefined');
@@ -188,7 +210,7 @@ function updateContour() {
   const title = insideList.length === 0 ? '圈内没有奇点'
     : insideList.length === 1 ? '只围住 ' + inlineTex(insideList[0].label) : '圈内的奇点一起算';
   updateContourText(byId('case-title'), title);
-  byId('case-pill').textContent = insideList.length + ' 个奇点';
+  updateContourText(byId('case-pill'),insideList.length + ' 个奇点');
   updateContourText(byId('integral-result'), inlineTex(integral));
   const direction = labDir < 0 ? '-' : '';
   updateContourText(byId('result-detail'), inlineTex(
@@ -198,18 +220,26 @@ function updateContour() {
   updateLabComment(base + dirNote);
 }
 document.querySelectorAll('#func-btns .ctrl-btn').forEach((btn) => {
+  btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
   btn.addEventListener('click', () => {
     labFunc = btn.dataset.func;
-    document.querySelectorAll('#func-btns .ctrl-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#func-btns .ctrl-btn').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
     byId('func-note').textContent = LAB_FUNCS[labFunc].note;
     stopPlay();
     updateContour();
   });
 });
 document.querySelectorAll('#dir-btns .ctrl-btn').forEach((btn) => {
+  btn.setAttribute('aria-pressed', String(btn.classList.contains('active')));
   btn.addEventListener('click', () => {
     labDir = Number(btn.dataset.dir);
-    document.querySelectorAll('#dir-btns .ctrl-btn').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('#dir-btns .ctrl-btn').forEach((b) => {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
     updateContour();
   });
 });
@@ -221,6 +251,12 @@ byId('play-btn').addEventListener('click', () => {
   playRAF = requestAnimationFrame(playStep);
 });
 slider.addEventListener('input', () => { stopPlay(); updateContour(); });
+document.querySelectorAll('[data-radius]').forEach(button => button.addEventListener('click', () => {
+  stopPlay();
+  slider.value = button.dataset.radius;
+  updateContour();
+}));
+document.addEventListener('visibilitychange', () => { if (document.hidden) stopPlay(); });
 updateContour();
 
 const examples = [
@@ -313,10 +349,25 @@ const examples = [
     ]
   }
 ];
+const savedSteps = read('basic-examples',{});
+const progressByExample = examples.map((example, i) => {
+  const value = savedSteps?.[i];
+  return Number.isInteger(value) && value >= 0 && value <= example.steps.length ? value : 0;
+});
+const related = ['moving-center','simple-complex','shift-exp','remove-cosine','essential-shift','double-product'];
+export const basicTitles = examples.map(e => e.title);
+export const basicCounts = examples.map(e=>e.steps.length);
 let currentExample = 0;
-let revealed = 0;
+let revealed = progressByExample[0];
+function rememberExample() {
+  progressByExample[currentExample] = revealed;
+  write('basic-examples',progressByExample);
+  savePosition('basic-' + (currentExample+1), `继续例题 · ${examples[currentExample].number}`);
+}
 function renderExample() {
   const ex = examples[currentExample];
+  byId('reset-example').hidden = !revealed;
+  byId('basic-follow').href = '#question-' + related[currentExample];
   byId('example-number').textContent = ex.number;
   byId('example-title').textContent = ex.title;
   byId('example-tag').textContent = ex.tag;
@@ -347,7 +398,8 @@ function renderExample() {
 document.querySelectorAll('.example-tabs button').forEach((button) => {
   button.addEventListener('click', () => {
     currentExample = Number(button.dataset.example);
-    revealed = 0;
+    revealed = progressByExample[currentExample];
+    rememberExample();
     document.querySelectorAll('.example-tabs button').forEach((tab) => {
       const active = tab === button;
       tab.classList.toggle('active', active);
@@ -370,9 +422,24 @@ document.querySelectorAll('.example-tabs button').forEach((button) => {
 });
 byId('next-step').addEventListener('click', () => {
   if (revealed < examples[currentExample].steps.length) revealed += 1;
+  rememberExample();
   renderExample();
 });
+byId('reset-example').addEventListener('click', () => {
+  revealed = 0;
+  rememberExample();
+  renderExample();
+  byId('next-step').focus();
+});
 renderExample();
+function followBasicLink() {
+  const result = /^#basic-([1-6])$/.exec(location.hash);
+  if (!result) return;
+  byId('tab-'+result[1]).click();
+  byId('examples').scrollIntoView();
+}
+window.addEventListener('hashchange', followBasicLink);
+followBasicLink();
 
 window.addEventListener('scroll', () => {
   const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
@@ -391,7 +458,7 @@ function fmtN(x, latex = true) {
   const sign = x < 0 ? minus : '';
   const magnitude = Math.abs(x);
   if (magnitude < 1e-12) return '0';
-  for (const d of [2, 3, 4, 5, 6, 8]) {
+  for (let d = 1; d <= 32; d++) {
     const n = Math.round(magnitude * d);
     if (Math.abs(magnitude - n / d) >= 1e-9) continue;
     const divisor = gcd2(n, d);
@@ -502,6 +569,7 @@ const CALC = {
 function renderCalcPole(preset, z) {
   document.querySelectorAll('#calc-poles .pole-chip').forEach((chip) => {
     chip.classList.toggle('active', chip.dataset.point === fmtPoint(z));
+    chip.setAttribute('aria-pressed',String(chip.classList.contains('active')));
   });
   const built = preset.build(z);
   const ol = byId('calc-steps');
@@ -528,7 +596,13 @@ function renderCalc() {
     b.type = 'button';
     b.className = 'pole-chip';
     b.dataset.point = fmtPoint(z);
-    b.textContent = inlineTex('z=' + fmtPoint(z));
+    const name = document.createElement('span');
+    name.className = 'sr-only';
+    name.textContent = '展开点 z 等于 ' + fmtPoint(z,false);
+    const formula = document.createElement('span');
+    formula.setAttribute('aria-hidden', 'true');
+    formula.textContent = inlineTex('z=' + fmtPoint(z));
+    b.append(name, formula);
     b.addEventListener('click', () => renderCalcPole(preset, z));
     wrap.append(b);
   });
@@ -538,6 +612,14 @@ byId('calc-func').addEventListener('change', renderCalc);
 renderCalc();
 
 /* --- 选钥匙决策器 --- */
+function syncMethod() {
+  const infinity = byId('dec-goal').value === 'inf';
+  byId('dec-type').disabled = infinity;
+  byId('dec-order').disabled = infinity || byId('dec-type').value === 'essential';
+  byId('dec-out').classList.remove('show');
+}
+['dec-goal','dec-type','dec-order'].forEach(id => byId(id).addEventListener('change',syncMethod));
+syncMethod();
 byId('dec-btn').addEventListener('click', () => {
   const t = byId('dec-type').value;
   const o = byId('dec-order').value;
@@ -547,7 +629,7 @@ byId('dec-btn').addEventListener('click', () => {
   else if (t === 'essential') html = String.raw`遇到本质奇点，<strong>用方法 04</strong>，在该点展开洛朗级数，找出 \((z-z_0)^{-1}\) 项的系数。`;
   else if (o === 'removable') html = String.raw`对于孤立奇点，若 \(\lim_{z\to z_0}(z-z_0)f(z)=0\)，则奇点可去，且 \(\operatorname{Res}(f,z_0)=0\)。若极限有限但非零，则为一阶极点，极限就是留数。其他情况可从洛朗展开判断奇点类型。`;
   else if (o === 'multi') html = String.raw`遇到高阶极点，<strong>用方法 03</strong>，先算 \(\phi(z)=(z-z_0)^m f(z)\)，再求 \(m-1\) 次导，在 \(z_0\) 处取值，除以 \((m-1)!\)。`;
-  else if (t === 'rational') html = String.raw`遇到分母的简单零点，<strong>用方法 02</strong>，先确认 \(h'(z_0)\ne0\)，然后算 \(\operatorname{Res}(f,z_0)=\frac{g(z_0)}{h'(z_0)}\)。`;
+  else if (t === 'rational') html = String.raw`约去公因子后，若分母在该处有简单零点，<strong>用方法 02</strong>。先确认 \(h'(z_0)\ne0\)，然后算 \(\operatorname{Res}(f,z_0)=\frac{g(z_0)}{h'(z_0)}\)。`;
   else html = String.raw`遇到一阶极点，<strong>用方法 01</strong>，求极限 \(\lim_{z\to z_0}(z-z_0)f(z)\)。`;
   if (g === 'int') html += String.raw`<br>确认路径上没有奇点，将路径内部的留数求和。对于简单闭合围道，逆时针乘 \(2\pi i\)，顺时针乘 \(-2\pi i\)。复合路径需先乘各点的绕数。`;
   const out = byId('dec-out');
@@ -561,6 +643,13 @@ function updateSemi() {
   byId('semi-r-out').textContent = R.toFixed(1);
   const bound = Math.PI * R / (R * R - 1);
   byId('semi-bound').textContent = inlineTex(bound.toFixed(3));
+  const real = 2 * Math.atan(R);
+  byId('semi-real').textContent = inlineTex(real.toFixed(4));
+  byId('semi-actual').textContent = inlineTex((Math.PI - real).toFixed(4));
+  byId('semi-slider').setAttribute('aria-valuetext',R.toFixed(1));
+  const y = 170 - 160/R;
+  byId('semi-pole').setAttribute('cy',y);
+  byId('semi-pole-label').setAttribute('y',y-4);
 }
 byId('semi-slider').addEventListener('input', updateSemi);
 updateSemi();
@@ -644,55 +733,125 @@ const QUIZ = [
     e: String.raw`除以 \((m-1)!\) 得到 \(\phi\) 的 \((z-z_0)^{m-1}\) 项系数。再除以 \((z-z_0)^m\) 后，它就是 \(-1\) 次项的系数。`
   }
 ];
-let quizIdx = 0;
-let quizScore = 0;
+const quizSupport = [
+  ['乘回一次因子', 'methods', 'cancel-first'],
+  ['区分极限与留数', 'concept', 'remove-cosine'],
+  ['化简复数除法', 'basic-2', 'simple-complex'],
+  ['检查方向', 'contour', 'two-turns'],
+  ['本质奇点的展开', 'basic-5', 'essential-shift'],
+  ['识别边界极点', 'contour', 'on-contour'],
+  ['无穷远处的负号', 'infinity', 'infinity-leading'],
+  ['高阶求导的阶乘', 'methods', 'fourth-order']
+];
+export const quizSize = QUIZ.length;
+const fullQuiz = QUIZ.map((_,i) => i);
+function restoreQuiz(data) {
+  if (!Array.isArray(data?.ids) || !data.ids.length || !data.ids.every(i=>fullQuiz.includes(i)) ||
+      data.ids.length !== new Set(data.ids).size || !Number.isInteger(data.index) ||
+      data.index < 0 || data.index > data.ids.length || !Array.isArray(data.answers) ||
+      data.answers.length < data.index || data.answers.length > Math.min(data.index+1,data.ids.length) ||
+      !data.answers.every(i => Number.isInteger(i) && i>=0 && i<4)) {
+    return {ids:fullQuiz,index:0,answers:[]};
+  }
+  return data;
+}
+let quiz = restoreQuiz(read('quiz', {}));
+function updateQuiz() {
+  write('quiz',quiz);
+  savePosition('practice',quiz.index===quiz.ids.length?'回看摸底结果':'继续摸底 · 第 '+(quiz.index+1)+' 题');
+  renderQuiz();
+}
+function appendSupport(id, element, showLabel = false) {
+  const [label,readId,taskId] = quizSupport[id];
+  const row = document.createElement('div');
+  row.className = 'quiz-support';
+  if (showLabel) row.append(label);
+  const link = document.createElement('a');
+  link.href = '#' + readId;
+  link.textContent = '回看讲解';
+  const task = document.createElement('a');
+  task.href = '#question-' + taskId;
+  task.textContent = '练同类题 →';
+  row.append(link,task);
+  element.append(row);
+}
+function missedQuiz() {
+  return quiz.ids.filter((id,i)=>quiz.answers[i] !== QUIZ[id].a);
+}
 function renderQuiz() {
-  const scoreEl = byId('quiz-score');
-  const qEl = byId('quiz-q');
-  const optsEl = byId('quiz-opts');
-  const expEl = byId('quiz-exp');
-  const nextBtn = byId('quiz-next');
-  const restartBtn = byId('quiz-restart');
-  scoreEl.textContent = '得分 ' + quizScore + ' / ' + QUIZ.length;
-  optsEl.replaceChildren();
-  expEl.classList.remove('show');
-  expEl.textContent = '';
-  nextBtn.style.display = 'none';
-  if (quizIdx >= QUIZ.length) {
-    const msg = quizScore >= 7 ? '留数已经拿捏了，可以去刷随机题。' : quizScore >= 5 ? '基本功在，错题对应的公式值得回看速查表。' : '回概念区与工具箱再走一遍，然后重测。';
-    qEl.textContent = '测验完成！得分 ' + quizScore + ' / ' + QUIZ.length;
-    expEl.textContent = '✳ ' + msg;
-    expEl.classList.add('show');
-    restartBtn.style.display = '';
-    byId('quiz-progress').textContent = QUIZ.length + ' / ' + QUIZ.length + ' · 已完成';
+  const {index,ids,answers} = quiz;
+  const score = answers.filter((a,i) => a === QUIZ[ids[i]].a).length;
+  const q = byId('quiz-q');
+  const options = byId('quiz-opts');
+  const exp = byId('quiz-exp');
+  const next = byId('quiz-next');
+  const finished = index === ids.length;
+  const answered = index < answers.length;
+  byId('quiz-mode').textContent = `${ids.length===QUIZ.length?'基础摸底':'错题复测'} · 共 ${ids.length} 题`;
+  byId('quiz-score').textContent = `得分 ${score} / ${ids.length}`;
+  byId('quiz-progress').textContent = finished ? '已完成' : `第 ${index+1} / ${ids.length} 题`;
+  options.replaceChildren();
+  exp.replaceChildren();
+  exp.classList.toggle('show', finished || answered);
+  next.style.display = answered ? '' : 'none';
+  next.textContent = index+1 === ids.length ? '查看结果 →' : '下一题 →';
+  byId('quiz-restart').style.display = finished ? '' : 'none';
+  byId('quiz-retry').hidden = !finished || score === ids.length;
+  if (finished) {
+    q.textContent = `本次答对 ${score} 道，共 ${ids.length} 道。`;
+    if (score === ids.length) {
+      exp.textContent = '全部答对！接下来可以试一组不看提示的专题测验。';
+      const link = document.createElement('a');
+      link.href = '#practice-advanced';
+      link.textContent = '进入专题训练 →';
+      exp.append(link);
+    } else {
+      exp.textContent = '建议优先复习以下内容。';
+      missedQuiz().forEach(id => appendSupport(id,exp,true));
+    }
     return;
   }
-  restartBtn.style.display = 'none';
-  const item = QUIZ[quizIdx];
-  qEl.textContent = 'Q' + (quizIdx + 1) + ' · ' + item.q;
-  byId('quiz-progress').textContent = (quizIdx + 1) + ' / ' + QUIZ.length;
-  item.opts.forEach((opt, i) => {
+  const id = ids[index];
+  const item = QUIZ[id];
+  q.textContent = item.q;
+  item.opts.forEach((option,i) => {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'quiz-opt';
-    b.textContent = opt;
+    const letter = document.createElement('span');
+    letter.className = 'quiz-letter';
+    letter.textContent = 'ABCD'[i];
+    b.append(letter, option);
+    if (answered) {
+      b.disabled = true;
+      if (i === item.a) { b.classList.add('right'); b.prepend('✓ '); }
+      else if (i === answers[index]) { b.classList.add('wrong'); b.prepend('✗ '); }
+    }
     b.addEventListener('click', () => {
-      const all = optsEl.querySelectorAll('.quiz-opt');
-      all.forEach((x) => { x.disabled = true; });
-      all[item.a].classList.add('right');
-      if (i === item.a) quizScore += 1;
-      else b.classList.add('wrong');
-      scoreEl.textContent = '得分 ' + quizScore + ' / ' + QUIZ.length;
-      expEl.textContent = (i === item.a ? '✓ 答对。' : '✗ 再想想。') + ' ' + item.e;
-      expEl.classList.add('show');
-      nextBtn.style.display = '';
-      nextBtn.textContent = quizIdx === QUIZ.length - 1 ? '看结果 →' : '下一题 →';
+      quiz.answers.push(i);
+      updateQuiz();
+      byId('quiz-next').focus({preventScroll:true});
+      exp.scrollIntoView({block:'nearest'});
     });
-    optsEl.append(b);
+    options.append(b);
   });
+  if (answered) {
+    exp.textContent = (answers[index] === item.a ? '答对了。' : '这题需要再看一遍。') + item.e;
+    appendSupport(id,exp);
+  }
 }
-byId('quiz-next').addEventListener('click', () => { quizIdx += 1; renderQuiz(); });
-byId('quiz-restart').addEventListener('click', () => { quizIdx = 0; quizScore = 0; renderQuiz(); });
+byId('quiz-next').addEventListener('click', () => {
+  quiz.index++;
+  updateQuiz();
+  byId('quiz-q').focus();
+});
+function restartQuiz(ids) {
+  quiz = {ids,index:0,answers:[]};
+  updateQuiz();
+  byId('quiz-q').focus();
+}
+byId('quiz-restart').addEventListener('click', () => restartQuiz(fullQuiz));
+byId('quiz-retry').addEventListener('click', () => restartQuiz(missedQuiz()));
 renderQuiz();
 
 /* --- 随机出题生成器 --- */
@@ -735,23 +894,24 @@ function newGen() {
 }
 function checkGen() {
   if (!genCtx) return;
-  const parse = (id) => {
-    const v = byId(id).value.trim().replace('−', '-').replace(',', '.').replace('+', '');
-    if (v === '') return null;
-    const n = Number(v);
-    return Number.isFinite(n) ? n : null;
-  };
-  const re = parse('gen-re');
-  const im = parse('gen-im');
+  const [re, im] = ['gen-re','gen-im'].map(id => parseNumber(byId(id).value.replace(',','.')));
   const msg = byId('gen-msg');
-  if (re === null || im === null) {
-    msg.textContent = String.raw`请把实部和虚部都填上数字（纯实数虚部填 \(0\)）。`;
+  if (![re,im].every(Number.isFinite)) {
+    msg.textContent = String.raw`请填有效实数或算式。纯实数的虚部填 \(0\)。`;
     msg.className = 'check-msg bad';
     return;
   }
-  const ok = Math.abs(re - genCtx.res.re) < 0.02 && Math.abs(im - genCtx.res.im) < 0.02;
-  msg.textContent = ok ? '✓ 正确！' : '✗ 还不对，看下方步骤再试（可重新填写后再次检查）。';
+  const reOK = matches(re,genCtx.res.re);
+  const imOK = matches(im,genCtx.res.im);
+  const ok = reOK && imOK;
+  if (ok) msg.textContent = '✓ 正确。对照下方步骤检查你的方法。';
+  else if (reOK && matches(-im,genCtx.res.im)) msg.textContent = String.raw`实部正确，虚部符号相反。注意 \(1/i=-i\)。`;
+  else if (reOK || imOK) msg.textContent = (reOK ? '实部正确。请检查虚部。' : '虚部正确。请检查实部。') + '可以用复共轭化简分式。';
+  else msg.textContent = String.raw`再试一次。先检查分子是否同时为零，再用 \(g(a)/h'(a)\)。`;
   msg.className = 'check-msg ' + (ok ? 'ok' : 'bad');
+  if (ok) revealGen();
+}
+function revealGen() {
   const L = fmtPoint(genCtx.a);
   const other = fmtPoint(genCtx.c);
   const g = fmtC(genCtx.gA);
@@ -777,6 +937,7 @@ function checkGen() {
   byId('gen-final').innerHTML = highlightedResidue(L, result);
   byId('gen-solution').classList.add('show');
 }
+byId('gen-reveal').addEventListener('click', revealGen);
 byId('gen-check').addEventListener('click', checkGen);
 byId('gen-new').addEventListener('click', newGen);
 [byId('gen-re'), byId('gen-im')].forEach((el) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkGen(); }));
