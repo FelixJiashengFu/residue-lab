@@ -1,0 +1,157 @@
+#blitz-drill {
+  margin-top: 20px;
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+.blitz-shell {
+  background: var(--ink);
+  color: #f4eee4;
+  border-radius: 16px;
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid #304152;
+}
+
+.blitz-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.blitz-head .tiny-label {
+  color: #ffad8e;
+}
+
+.blitz-head h3 {
+  margin: 4px 0 0;
+  font-size: 20px;
+  color: #fffdf8;
+}
+
+.blitz-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 13px;
+  color: #bed0da;
+}
+
+.blitz-stats span {
+  background: #101820;
+  border: 1px solid #304252;
+  padding: 6px 11px;
+  border-radius: 999px;
+}
+
+.blitz-stats strong {
+  font-family: var(--mono);
+  color: var(--mint);
+  margin-left: 4px;
+}
+
+.blitz-q {
+  background: #101820;
+  border: 1px solid #2c3d4c;
+  border-radius: 10px;
+  padding: 15px 18px;
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 14px;
+  overflow-x: auto;
+}
+
+.blitz-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.blitz-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid #415466;
+  background: #1c2936;
+  color: #f3ede3;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+}
+
+.blitz-opt:hover:not(:disabled) {
+  border-color: var(--orange);
+}
+
+.blitz-opt[data-state="right"] {
+  background: #1b4d3e;
+  border-color: var(--mint);
+  color: #fff;
+}
+
+.blitz-opt[data-state="wrong"] {
+  background: #5a261c;
+  border-color: #ff8b6b;
+  color: #fff;
+}
+
+.blitz-key {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background: #0f161d;
+  color: #b4c8d4;
+  font: 12px var(--mono);
+  display: grid;
+  place-items: center;
+}
+
+.blitz-exp:empty {
+  display: none;
+}
+
+.blitz-exp {
+  margin: 12px 0 0;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.blitz-exp[data-state="right"] {
+  background: rgba(126, 218, 203, 0.14);
+  color: #bdf5ea;
+}
+
+.blitz-exp[data-state="wrong"] {
+  background: rgba(246, 128, 89, 0.16);
+  color: #ffc8b5;
+}
+
+.blitz-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.blitz-hint {
+  font-size: 12.5px;
+  color: #9cb2be;
+  margin-left: auto;
+}
+
+@media (max-width: 640px) {
+  .blitz-opts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .blitz-hint {
+    margin-left: 0;
+  }
+}

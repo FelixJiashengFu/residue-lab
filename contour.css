@@ -1,0 +1,319 @@
+#contour-advanced {
+  --winding-panel: #19242d;
+  --winding-surface: #111b23;
+  --winding-line: #3b4b55;
+  --winding-copy: #b9c6cc;
+  --winding-text: #fbf5ed;
+}
+
+.winding-shell {
+  overflow: hidden;
+  background: var(--winding-panel);
+  border: 1px solid var(--winding-line);
+  border-radius: 18px;
+  color: var(--winding-text);
+}
+.winding-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  padding: 20px 24px 0;
+}
+.winding-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.winding-presets button {
+  padding: 8px 13px;
+  border: 1px solid var(--winding-line);
+  border-radius: 24px;
+  background: var(--winding-surface);
+  color: var(--winding-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.winding-presets button:hover {
+  border-color: var(--orange);
+}
+.winding-presets button[aria-pressed="true"] {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: var(--ink);
+}
+.winding-function, .winding-equation {
+  font-family: Georgia, serif;
+  font-size: 1.125rem;
+}
+.winding-function {
+  color: var(--mint);
+}
+.winding-function .katex, .winding-equation .katex {
+  font-size: 1em;
+}
+.winding-note {
+  padding: 0 24px;
+  margin: 14px 0 20px;
+  color: var(--winding-copy);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.winding-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  border-top: 1px solid var(--winding-line);
+}
+.winding-visual {
+  min-width: 0;
+  border-right: 1px solid var(--winding-line);
+  background: var(--winding-surface);
+}
+.winding-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 390px;
+}
+#winding-grid path, .winding-axes {
+  fill: none;
+  stroke: var(--winding-line);
+}
+#winding-grid path {
+  opacity: .55;
+}
+.winding-axis-label, .winding-pole text {
+  fill: var(--winding-copy);
+  font-family: var(--mono);
+  font-size: 14px;
+}
+.winding-loop {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.winding-loop-a circle {
+  fill: var(--orange);
+  fill-opacity: .075;
+}
+.winding-loop-b {
+  stroke: var(--mint);
+}
+.winding-loop-b circle {
+  fill: var(--mint);
+  fill-opacity: .075;
+  stroke-dasharray: 6 5;
+}
+.winding-pole {
+  fill: #c3d0d4;
+}
+.winding-pole circle:first-child {
+  opacity: .22;
+}
+.winding-pole-active, .winding-pole-active text {
+  fill: var(--winding-text);
+}
+.winding-pole-hit, .winding-pole-hit text {
+  fill: #ffac91;
+}
+.winding-control-grid {
+  padding: 0 18px 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.winding-controls {
+  --loop-color: var(--orange);
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--winding-line);
+  border-radius: 10px;
+}
+.winding-controls-b {
+  --loop-color: var(--mint);
+}
+.winding-controls legend {
+  padding: 0 6px;
+  color: var(--winding-text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.winding-legend-mark {
+  display: inline-block;
+  width: 14px;
+  margin-right: 7px;
+  border-top: 2px solid var(--loop-color);
+  vertical-align: middle;
+}
+.winding-controls-b .winding-legend-mark {
+  border-top-style: dashed;
+}
+.winding-range, .winding-select {
+  display: grid;
+  align-items: center;
+  gap: 3px 8px;
+  color: var(--winding-copy);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.winding-range {
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin-bottom: 7px;
+}
+.winding-range output {
+  color: var(--winding-text);
+  font-family: var(--mono);
+}
+.winding-range input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--loop-color);
+}
+.winding-select select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 9px;
+  border: 1px solid var(--winding-line);
+  border-radius: 7px;
+  background: var(--winding-surface);
+  color: var(--winding-text);
+  font: inherit;
+}
+#contour-advanced :is(button, input, select):focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+.winding-results {
+  min-width: 0;
+  padding: 24px;
+}
+.winding-results h3 {
+  margin: 0 0 6px;
+  font-size: 21px;
+}
+.winding-results p {
+  margin: 0;
+  color: var(--winding-copy);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.winding-table {
+  margin-top: 15px;
+  width: 100%;
+  text-align: center;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.winding-table :is(th, td) {
+  padding: 10px 4px;
+  border-bottom: 1px solid var(--winding-line);
+}
+.winding-table thead th {
+  color: var(--winding-copy);
+  font-size: 12px;
+  font-weight: 600;
+}
+.winding-hit {
+  color: #ffac91;
+}
+.winding-result {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  margin-top: 16px;
+  border-left: 2px solid var(--orange);
+  background: var(--winding-surface);
+}
+.winding-result > span {
+  color: var(--winding-copy);
+  font-size: 13px;
+}
+.winding-result strong {
+  font-size: clamp(18px, 2vw, 24px);
+  line-height: 1.3;
+}
+.winding-numeric {
+  margin-top: 15px;
+}
+.winding-numeric label {
+  grid-template-columns: minmax(0, 1fr) 70px;
+}
+.winding-numeric p {
+  margin-top: 6px;
+}
+.winding-numeric p:first-of-type {
+  color: var(--mint);
+  overflow-wrap: anywhere;
+}
+.winding-theory {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 16px;
+}
+.winding-theory > div {
+  padding: 18px 22px;
+  border: 1px solid var(--winding-line);
+  border-radius: 13px;
+  background: var(--winding-panel);
+  color: var(--winding-text);
+}
+.winding-theory h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.winding-theory p {
+  margin: 0;
+  color: var(--winding-copy);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.winding-theory .winding-equation {
+  margin-top: 9px;
+  color: var(--mint);
+  font-size: 17px;
+}
+@media (max-width: 920px) {
+  .winding-workspace {
+    grid-template-columns: 1fr;
+  }
+  .winding-visual {
+    border-right: 0;
+    border-bottom: 1px solid var(--winding-line);
+  }
+}
+@media (max-width: 560px) {
+  .winding-toolbar, .winding-results {
+    padding: 14px;
+  }
+  .winding-note {
+    padding: 0 14px;
+    margin-top: 0;
+  }
+  .winding-theory {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 360px) {
+  .winding-control-grid {
+    padding: 0 12px 12px;
+    gap: 8px;
+  }
+  .winding-table {
+    font-size: 12px;
+  }
+  .winding-table thead th {
+    font-size: 11px;
+  }
+}
+@media print {
+  .winding-shell, .winding-theory {
+    display: none;
+  }
+}

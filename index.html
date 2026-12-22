@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#121923">
+  <meta name="description" content="中文复变函数实验室。从洛朗展开和留数定理出发，操作复合围道、精确计算留数，再用积分例题和专题练习检验理解。">
+  <title>留数实验室 · 从第一题到围道积分</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 34 34%27%3E%3Ccircle cx=%2717%27 cy=%2717%27 r=%2717%27 fill=%27%23121923%27/%3E%3Ctext x=%279%27 y=%2725%27 font-size=%2723%27 fill=%27%23f68059%27%3E%E2%88%AE%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./contour.css">
+  <link rel="stylesheet" href="./rational-lab.css">
+  <link rel="stylesheet" href="./advanced-examples.css">
+  <link rel="stylesheet" href="./practice.css">
+  <link rel="stylesheet" href="./student.css">
+  <link rel="stylesheet" href="./experiments.css">
+  <link rel="stylesheet" href="./phase-lab.css">
+  <link rel="stylesheet" href="./rouche-lab.css">
+  <link rel="stylesheet" href="./integral-studio.css">
+  <link rel="stylesheet" href="./polygon-lab.css">
+  <link rel="stylesheet" href="./symbolic-lab.css">
+  <link rel="stylesheet" href="./series-sum-lab.css">
+  <link rel="stylesheet" href="./speed-drill.css">
+  <link rel="stylesheet" href="./riemann-lab.css">
+  <link rel="stylesheet" href="./deform-lab.css">
+  <link rel="stylesheet" href="./physics-apps.css">
+  <script src="./vendor/katex/katex.min.js" defer></script>
+  <script src="./vendor/katex/contrib/auto-render.min.js" defer></script>
+  <script src="./math-render.js" defer></script>
+  <script src="./app.js" type="module"></script>
+  <script src="./annulus.js" defer></script>
+  <script src="./contour.js" type="module"></script>
+  <script src="./rational-lab.js" type="module"></script>
+  <script src="./advanced-examples.js" type="module"></script>
+  <script src="./practice.js" type="module"></script>
+  <script src="./guide.js" type="module"></script>
+  <script src="./experiments.js" type="module"></script>
+  <script src="./student.js" type="module"></script>
+  <script src="./phase-lab.js" type="module"></script>
+  <script src="./rouche-lab.js" type="module"></script>
+  <script src="./integral-studio.js" type="module"></script>
+  <script src="./polygon-lab.js" type="module"></script>
+  <script src="./symbolic-lab.js" type="module"></script>
+  <script src="./series-sum-lab.js" type="module"></script>
+  <script src="./speed-drill.js" type="module"></script>
+  <script src="./riemann-lab.js" type="module"></script>
+  <script src="./deform-lab.js" type="module"></script>
+  <script src="./physics-apps.js" type="module"></script>
+</head>
+<body>
+  <noscript><p>启用 JavaScript 后可以操作图形、练习和查看公式排版。下方仍可阅读基本概念和速查表。</p></noscript>
+  <a class="skip-link" href="#top">跳到学习内容</a>
+  <div class="reading-progress" id="reading-progress" aria-hidden="true"></div>
+  <header class="site-header">
+    <a class="brand" href="#top" aria-label="留数实验室，回到顶部"><span class="brand-symbol" aria-hidden="true">∮</span><span>留数<span class="brand-light">实验室</span></span></a>
+    <nav class="nav" aria-label="主要章节">
+      <a href="#guided">带练</a><a href="#concept">概念</a><a href="#contour">围道实验</a><a href="#methods">计算工具</a><a href="#examples">例题</a><a href="#practice-advanced">练习</a><a href="#cheatsheet">速查</a>
+    </nav>
+    <div class="header-tools">
+      <a class="my-study" href="#learning-map">我的学习</a>
+      <button type="button" id="open-directory" aria-haspopup="dialog" aria-controls="directory">
+        <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.2" cy="8.2" r="6"/><path d="M13 13l5 5"/></svg>
+        <span>目录<span class="wide-only">与搜索</span></span>
+      </button>
+    </div>
+  </header>
+  <dialog id="directory" aria-labelledby="directory-title">
+    <div class="dialog-head"><h2 id="directory-title">查章节、术语和题目</h2><button type="button" id="close-directory" aria-label="关闭目录">×</button></div>
+    <label class="sr-only" for="lookup">搜索章节、术语和题目</label>
+    <input type="search" id="lookup" placeholder="试试「绕数」「负号」「Rouché」" autocomplete="off" autofocus>
+    <div class="lookup-filters" role="group" aria-label="按类型筛选"></div>
+    <p class="lookup-status" role="status"></p>
+    <div id="lookup-results"></div>
+  </dialog>
+  <main id="top" tabindex="-1">
+    <section class="hero section-wrap" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> 复变函数　/　留数定理</div>
+        <h1 id="hero-title">一圈积分，<br>从<em>留数</em>算起。</h1>
+        <p class="hero-intro">把极点从圆内移到圆外，积分会怎么变？先动手试一试，再学会找奇点、算留数、判断绕行方向。</p>
+        <div class="hero-actions"><a class="button button-primary no-math-render" id="resume-link" href="#guided">带我做第一题 <span aria-hidden="true">↓</span></a><a class="text-link" href="#practice">8 题摸底 <span aria-hidden="true">→</span></a></div>
+        <div class="hero-meta"><a href="#primer">先补基础</a><i></i><a href="#phase-lab">相位显微镜</a><i></i><a href="#rational-lab">验算自己的题</a><i></i><a href="#rouche-lab">Rouché 同伦</a></div>
+      </div>
+      <div class="orbit-lab" aria-label="移动极点，观察单位圆积分">
+        <div class="orbit-heading">
+          <strong>单位圆实验</strong>
+          <span>\(f(z)=\dfrac{1}{z-a}\)</span>
+          <button type="button" id="orbit-flip" aria-label="反转方向，当前为逆时针">↺ 逆时针</button>
+        </div>
+        <svg id="orbit-plot" viewBox="0 0 490 268" role="img" aria-labelledby="orbit-title orbit-description">
+          <title id="orbit-title">单位圆与可移动的实极点</title>
+          <desc id="orbit-description">拖动实轴上的橙色点，或用下方滑杆改变位置。</desc>
+          <defs>
+            <pattern id="orbit-grid" width="25" height="25" x="245" y="134" patternUnits="userSpaceOnUse"><path d="M25 0H0V25" fill="none" stroke="#a5c6d6" stroke-opacity=".18"/></pattern>
+            <radialGradient id="orbit-wash"><stop stop-color="#7edacb" stop-opacity=".02"/><stop offset="1" stop-color="#7edacb" stop-opacity=".15"/></radialGradient>
+          </defs>
+          <rect width="490" height="268" fill="url(#orbit-grid)"/>
+          <path d="M23 134H467m-6 -4l6 4 -6 4M245 255V12m-4 6l4 -6 4 6" fill="none" stroke="#82929c" stroke-width="1.2"/>
+          <circle cx="245" cy="134" r="100" fill="url(#orbit-wash)" stroke="#7edacb" stroke-width="2.4"/>
+          <g fill="#cad6da" font-size="15" font-family="Georgia,serif">
+            <text x="450" y="120">Re</text><text x="255" y="21">Im</text>
+            <text x="125" y="155">−1</text><text x="229" y="155">0</text><text x="352" y="155">1</text>
+            <text fill="#92ecdc" x="153" y="62" font-size="19" font-style="italic">C</text>
+          </g>
+          <path id="orbit-arrow" d="M-8 -6 5 0 -8 6" fill="none" stroke="#7edacb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <g id="orbit-dot" transform="translate(295 134)">
+            <line y1="-11" y2="-29" stroke="#ffad8e" stroke-dasharray="2 3"/>
+            <circle r="19" fill="#ff8a60" opacity=".2"/><circle r="8" fill="#ff8a60" stroke="#ffded0" stroke-width="1.5"/>
+            <text y="-36" font-size="21" font-style="italic" text-anchor="middle" fill="#ffc4a6" font-family="Georgia,serif">a</text>
+          </g>
+        </svg>
+        <div class="orbit-controls">
+          <label for="orbit-input">极点 <output id="orbit-value" for="orbit-input">\(a=0.5\)</output></label>
+          <input id="orbit-input" type="range" min="-16" max="16" value="5" step="1">
+          <div class="orbit-presets" role="group" aria-label="选取极点位置">
+            <button type="button" data-orbit="5">圈内</button><button type="button" data-orbit="10">圆周上</button><button type="button" data-orbit="14">圈外</button>
+          </div>
+        </div>
+        <div class="orbit-readout" aria-live="polite"><div id="orbit-integral">\(\displaystyle\oint_C f(z)\,\mathrm dz=2\pi i\)</div><p id="orbit-why"></p></div>
+      </div>
+    </section>
+
+    <section class="learning-map" id="learning-map" aria-labelledby="learning-map-title">
+      <div class="section-wrap">
+        <div class="study-summary">
+          <div><h2 id="learning-map-title">我的学习</h2><p>专题题库中独立答对 <strong data-drill-total>0 / 48</strong> 题。选一个主题练三题。</p></div>
+          <div class="study-actions"><button type="button" id="review-now"></button><button type="button" id="mock-now">6 题模拟测验 →</button></div>
+        </div>
+        <div id="topic-progress"></div>
+        <div class="study-details">
+          <details class="learning-paths">
+            <summary>按目标选择学习路线</summary>
+            <div class="path-list">
+              <article>
+                <h3>第一次接触留数</h3>
+                <p>先认识复平面，再亲手完成第一道围道积分。</p>
+                <ul><li><a href="#primer">复数与圆的读法</a></li><li><a href="#guided">逐步带练</a></li><li><a href="#concept">留数和奇点</a></li><li><a href="#laurent-annulus">切换洛朗收敛域</a></li><li><a href="#examples">解六道基础例题</a></li></ul>
+              </article>
+              <article>
+                <h3>计算和验算</h3>
+                <p>从单个极点到多圈路径，用精确分数、绕数和无穷远留数相互核对。</p>
+                <ul><li><a href="#winding">组合围道与绕数</a></li><li><a href="#rational-lab">输入自己的有理函数</a></li><li><a href="#infinity">核对无穷远留数</a></li></ul>
+              </article>
+              <article>
+                <h3>围道选型与应用</h3>
+                <p>练习选择半圆、矩形、钥匙孔或单位圆，再做同类题。</p>
+                <ul><li><a href="#applications">选择积分围道</a></li><li><a href="#advanced-examples">查找进阶例题</a></li><li><a href="#practice-advanced">按专题练习</a></li><li><a href="#cheatsheet">打印公式速查表</a></li></ul>
+              </article>
+            </div>
+          </details>
+          <details class="data-settings"><summary>本机记录与导出</summary>
+            <p data-storage-status>学习数据只保存在本机浏览器。换设备前下载备份，在新设备导入即可继续。备份包含作答和笔记，请妥善保管。</p>
+            <button type="button" id="export-study">导出复习笔记</button>
+            <button type="button" id="backup-study">下载进度备份</button>
+            <button type="button" id="restore-study">导入进度备份</button>
+            <input type="file" id="backup-file" aria-label="进度备份文件" accept=".json,application/json" hidden>
+            <button type="button" id="clear-study">清空学习记录</button>
+            <p role="status" id="data-message"></p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section class="first-lesson" id="guided" aria-labelledby="guide-title">
+      <div class="section-wrap">
+        <div class="section-heading">
+          <span class="section-index">00 / 带练</span>
+          <h2 id="guide-title">从哪一步开始算？</h2>
+          <p>每次只做一个判断。选错了可以重试，做完后能看到自己写出的完整解法。</p>
+        </div>
+        <details id="primer">
+          <summary>先补基础　·　复数、圆与积分符号</summary>
+          <div class="primer-grid">
+            <div><h3>点在哪里？</h3><p>\(z=x+iy\) 表示横坐标 \(x\)、纵坐标 \(y\) 的点，且 \(i^2=-1\)。例如 \(1+i\) 在原点右一格、上一格，距离 \(|1+i|=\sqrt2\)。</p></div>
+            <div><h3>怎样判断圈内？</h3><p>\(|z-c|=r\) 是圆心 \(c\)、半径 \(r\) 的圆。比较 \(|a-c|\) 和 \(r\)，小于就在内，大于就在外。若相等且 \(a\) 是极点，通常的围道积分未定义。</p></div>
+            <div><h3>积分沿哪里走？</h3><p>\(\oint_C\) 表示沿闭合路径 \(C\) 积分。圆可写作 \(z=c+re^{it}\)。角度 \(t\) 从 \(0\) 增至 \(2\pi\) 就是逆时针一圈，反着走则积分变号。</p></div>
+            <div><h3>先学哪条公式？</h3><p>在一阶极点 \(a\)，先把 \(f(z)\) 乘以 \(z-a\)，再取 \(z\to a\) 的极限。这就是该点的留数。对逆时针简单闭路，若函数在路径及内部除有限个内部孤立奇点外解析，圈内留数之和乘 \(2\pi i\) 就得到积分。</p></div>
+          </div>
+        </details>
+        <div id="guide-lab"></div>
+      </div>
+    </section>
+
+
+    <section class="concept-section" id="concept" aria-labelledby="concept-title">
+      <div class="section-wrap">
+        <div class="section-heading"><span class="section-index">01 / 核心概念</span><h2 id="concept-title">留数，究竟<span class="underline-orange">留住了什么？</span></h2><p>在孤立奇点的穿孔邻域 \(0&lt;|z-z_0|&lt;R\) 内作洛朗展开。留数就是 \((z-z_0)^{-1}\) 的系数。</p></div>
+        <div class="concept-layout">
+          <div class="laurent-panel">
+            <div class="panel-heading"><span class="panel-kicker">LAURENT SERIES</span><span class="small-badge">点击每一项</span></div>
+            <div class="series-intro">在孤立奇点 \(z_0\) 附近展开，点击各项可联动下方轨迹图。</div>
+            <div class="series-equation" role="group" aria-label="点击洛朗展开中的项，查看其绕圈积分">
+              <span class="series-start">\(f(z)=\cdots+\)</span>
+              <button class="series-term" data-term="minus3" aria-pressed="false"><span class="sr-only">负三次项</span><span aria-hidden="true">\(\dfrac{a_{-3}}{(z-z_0)^3}\)</span></button>
+              <span class="series-plus">\(+\)</span>
+              <button class="series-term" data-term="minus2" aria-pressed="false"><span class="sr-only">负二次项</span><span aria-hidden="true">\(\dfrac{a_{-2}}{(z-z_0)^2}\)</span></button>
+              <span class="series-plus">\(+\)</span>
+              <button class="series-term selected" data-term="minus1" aria-pressed="true"><span class="sr-only">负一次项</span><span aria-hidden="true">\(\dfrac{a_{-1}}{z-z_0}\)</span></button>
+              <span class="series-plus">\(+\)</span>
+              <button class="series-term plain-term" data-term="zero" aria-pressed="false"><span class="sr-only">常数项</span><span aria-hidden="true">\(a_0\)</span></button>
+              <span class="series-plus">\(+\)</span>
+              <button class="series-term plain-term" data-term="plus1" aria-pressed="false"><span class="sr-only">一次项</span><span aria-hidden="true">\(a_1(z-z_0)\)</span></button>
+              <span class="series-plus">\(+\)</span>
+              <button class="series-term plain-term" data-term="plus2" aria-pressed="false"><span class="sr-only">二次项</span><span aria-hidden="true">\(a_2(z-z_0)^2\)</span></button>
+              <span class="series-plus">\(+\cdots\)</span>
+            </div>
+            <div class="term-response" id="term-response" aria-live="polite">
+              <div><span class="response-label">被圈出来的主角</span><strong>\(a_{-1}\)</strong></div>
+              <p>这一项的绕圈积分是 \(2\pi i\,a_{-1}\)。因此 \(\Res(f,z_0)=a_{-1}\)。</p>
+            </div>
+            <p class="math-note"><span>✳ 数学旁白</span> 例如 \(\frac{4}{z^3}-\frac{2}{z}+7\) 在原点的极点阶数是 \(3\)，留数却是 \(-2\)。</p>
+          </div>
+          <div class="concept-aside">
+            <div class="aside-number">01</div>
+            <h3>为什么偏偏是<br><span>\(-1\) 次幂？</span></h3>
+            <p>沿着半径为 \(r\) 的逆时针圆，令 \(z-z_0=re^{it}\)。每项都在转，只有 \(\frac{1}{z-z_0}\) 的变化恰好与 \(\mathrm{d}z\) 抵消。</p>
+            <div class="aside-equation">\(\displaystyle\oint_C (z-z_0)^n\,\mathrm{d}z=\begin{cases}2\pi i &amp; n=-1\\0 &amp; n\ne -1\end{cases}\)</div>
+            <p class="aside-foot">条件：级数在包含路径的圆环内收敛；路径逆时针且不穿过奇点。</p>
+          </div>
+        </div>
+        <div id="phasor-lab"></div>
+        <div class="sing-grid" aria-label="奇点分类图解">
+          <article class="sing-card t-removable"><h3>可去奇点</h3><div class="sing-ex">\(\frac{\sin z}{z},\quad z_0=0\)</div><p>洛朗展开没有负幂项。补上点 \(z_0\) 处的极限后，函数在该点解析。</p><div class="sing-res">\(\Res=0\)</div><span class="trap">陷阱：函数值本身没定义 ≠ 留数不存在</span></article>
+          <article class="sing-card t-pole1"><h3>一阶极点</h3><div class="sing-ex">\(\frac1z,\quad z_0=0\)</div><p>负幂只到 \(-1\) 次。乘回一次 \(z-z_0\) 后极限有限且非零。</p><div class="sing-res">\(\Res=1\)</div><span class="trap">最常用：直接乘回去取极限</span></article>
+          <article class="sing-card t-pole2"><h3>二阶极点</h3><div class="sing-ex">\(\frac{1}{z^2},\quad z_0=0\)</div><p>负幂到 \(-2\) 次。求导公式里 \((m-1)!=1\)，看似简单。</p><div class="sing-res">\(\Res=0\)</div><span class="trap">陷阱：阶数高 ≠ 留数非零！</span></article>
+          <article class="sing-card t-pole2"><h3>三阶极点</h3><div class="sing-ex">\(\frac{1}{z^3},\quad z_0=0\)</div><p>纯负幂没有 \(-1\) 次项，所以留数仍为 \(0\)。</p><div class="sing-res">\(\Res=0\)</div><span class="trap">陷阱：一看系数，直接判 0</span></article>
+          <article class="sing-card t-essential"><h3>本质奇点</h3><div class="sing-ex">\(e^{1/z},\quad z_0=0\)</div><p>洛朗展开含无穷多个负幂项。这里可直接读出 \(-1\) 次项的系数。</p><div class="sing-res">\(\Res=1\)</div><span class="trap">极点公式在这里不适用</span></article>
+        </div>
+        <div class="wind-box" role="region" aria-label="洛朗项与积分" tabindex="0">
+          <span class="tiny-label">WINDING TABLE · 逐项绕圈积分</span>
+          <h3>每一项绕一圈，留下什么？</h3>
+          <table class="wind-table">
+            <thead><tr><th>洛朗项</th><th>该项的积分（逆时针）</th><th>说明</th></tr></thead>
+            <tbody>
+              <tr><td>\(\frac{a_{-3}}{(z-z_0)^3}\)</td><td>\(0\)</td><td>转完一圈正负抵消</td></tr>
+              <tr><td>\(\frac{a_{-2}}{(z-z_0)^2}\)</td><td>\(0\)</td><td>同上，积分 = 0</td></tr>
+              <tr class="hot"><td>\(\frac{a_{-1}}{z-z_0}\)</td><td>\(2\pi i\,a_{-1}\)</td><td>把积分除以 \(2\pi i\) 才得到留数</td></tr>
+              <tr><td>\(a_0\)</td><td>\(0\)</td><td>闭合路径回到起点，净贡献为零</td></tr>
+              <tr><td>\(a_1(z-z_0)\)</td><td>\(0\)</td><td>正幂项同样转一圈抵消</td></tr>
+            </tbody>
+          </table>
+          <p class="note">对逆时针小圆 \(C\)，洛朗级数在积分路径上一致收敛，可以逐项积分，得到 \(\oint_C f(z)\,\mathrm{d}z=2\pi i\,a_{-1}\)。顺时针绕行时，积分为 \(-2\pi i\,a_{-1}\)。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="phase-lab" aria-labelledby="phase-lab-title"></section>
+
+    <section class="annulus-section sec-tint" id="laurent-annulus" aria-labelledby="annulus-title">
+      <div class="section-wrap">
+        <div class="section-heading">
+          <h2 id="annulus-title">同一个函数，三个洛朗展开</h2>
+          <p>以 \(0\) 为展开中心，取 \(f(z)=\frac{1}{(z-1)(z-2)}\)。移动逆时针积分圆，比较 \(z^{-1}\) 的系数和圆内各点留数之和。</p>
+        </div>
+        <noscript><p>开启 JavaScript 后可调整积分圆半径。三个收敛域分别为 |z| &lt; 1、1 &lt; |z| &lt; 2 和 |z| &gt; 2，对应的 z⁻¹ 系数为 0、−1 和 0。</p></noscript>
+        <div class="annulus-grid" id="annulus-lab" hidden>
+          <div class="annulus-panel">
+            <svg class="annulus-plot" viewBox="0 0 320 320" role="img" aria-labelledby="annulus-plot-title annulus-plot-description">
+              <title id="annulus-plot-title">复平面上的三个收敛域</title>
+              <desc id="annulus-plot-description">虚线对应半径 1 与 2，实轴上的两个极点分别为 1 和 2。橙色实线是当前的积分圆。</desc>
+              <path class="annulus-axis" d="M16 160H304M160 16V304"/>
+              <g class="annulus-boundary" fill="none"><circle cx="160" cy="160" r="50"/><circle cx="160" cy="160" r="100"/></g>
+              <circle id="annulus-circle" cx="160" cy="160" r="75"/>
+              <circle class="annulus-origin" cx="160" cy="160" r="3"/>
+              <circle class="annulus-pole" cx="210" cy="160" r="5"/><circle class="annulus-pole" cx="260" cy="160" r="5"/>
+              <text x="292" y="150">Re</text><text x="169" y="25">Im</text><text x="145" y="177">0</text><text x="206" y="180">1</text><text x="256" y="180">2</text>
+            </svg>
+            <label class="annulus-radius" for="annulus-slider">积分圆半径 \(r\) <output id="annulus-value" for="annulus-slider">1.50</output></label>
+            <input id="annulus-slider" type="range" min="25" max="270" step="5" value="150">
+            <div class="annulus-presets" role="group" aria-label="选取示例半径">
+              <button type="button" data-annulus-radius="65"><span class="sr-only">半径 0.65</span><span aria-hidden="true">\(r=0.65\)</span></button>
+              <button type="button" data-annulus-radius="150"><span class="sr-only">半径 1.50</span><span aria-hidden="true">\(r=1.50\)</span></button>
+              <button type="button" data-annulus-radius="235"><span class="sr-only">半径 2.35</span><span aria-hidden="true">\(r=2.35\)</span></button>
+            </div>
+          </div>
+          <div class="annulus-panel annulus-readout" aria-live="polite">
+            <div id="annulus-region"></div>
+            <h3>先拆分，再选择几何级数</h3>
+            <p class="annulus-formula">\(\displaystyle f(z)=-\frac{1}{z-1}+\frac{1}{z-2}\)</p>
+            <p id="annulus-explanation"></p>
+            <div id="annulus-expansion" class="annulus-formula"></div>
+            <dl><div><dt>\(z^{-1}\) 系数</dt><dd id="annulus-coefficient"></dd></div><div><dt>圆内极点</dt><dd id="annulus-poles"></dd></div><div><dt>圆周积分</dt><dd id="annulus-integral"></dd></div></dl>
+            <p>\(0\) 本身是解析点，\(\Res(f,0)=0\)。中间圆环的 \(z^{-1}\) 系数等于圆内极点 \(1\) 的留数。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contour-section" id="contour" aria-labelledby="contour-title">
+      <div class="section-wrap">
+        <div class="section-heading light-heading"><span class="section-index">02 / 围道实验</span><h2 id="contour-title">动一动围道，<br><span class="underline-orange">看答案跳变。</span></h2><p>拖动半径，观察哪些奇点进入圆内。三个函数随你切换，还能反转绕行方向。</p></div>
+        <div class="ctrl-row">
+          <div class="ctrl-group"><span>函数 \(f(z)\)</span><div class="ctrl-btns" id="func-btns">
+            <button class="ctrl-btn active" data-func="A" type="button"><span class="sr-only">一除以 z 与 z 减一的乘积</span><span aria-hidden="true">\(\frac{1}{z(z-1)}\)</span></button>
+            <button class="ctrl-btn" data-func="B" type="button"><span class="sr-only">一除以 z 平方加一</span><span aria-hidden="true">\(\frac{1}{z^2+1}\)</span></button>
+            <button class="ctrl-btn" data-func="C" type="button"><span class="sr-only">e 的 z 次方除以 z 减一的平方</span><span aria-hidden="true">\(\frac{e^z}{(z-1)^2}\)</span></button>
+          </div></div>
+          <div class="ctrl-group"><span>绕行方向</span><div class="ctrl-btns" id="dir-btns">
+            <button class="ctrl-btn active" data-dir="1" type="button">逆时针 ↺</button>
+            <button class="ctrl-btn mint" data-dir="-1" type="button">顺时针 ↻</button>
+          </div></div>
+          <div class="ctrl-group"><span>动画</span><div class="ctrl-btns"><button class="ctrl-btn" id="play-btn" type="button">▶ 播放半径扫描</button></div></div>
+          <p class="ctrl-note" id="func-note">两个一阶极点 \(0\) 与 \(1\) 的留数分别是 \(-1\) 和 \(1\)。拖大半径把 \(z=1\) 圈进来，看总和怎样归零。</p>
+        </div>
+        <div class="lab-grid">
+          <div class="plot-card">
+            <div class="plot-top"><span id="plot-heading">复平面 · 逆时针</span><span class="plot-status"><span class="pulse-dot"></span> 实时计算</span></div>
+            <svg id="contour-plot" class="plot-svg" viewBox="0 0 480 310" role="img" aria-label="围道半径变化时，奇点进入或离开圆内的示意图">
+              <defs><pattern id="labGrid" width="25" height="25" patternUnits="userSpaceOnUse"><path d="M 25 0 L 0 0 0 25" fill="none" stroke="#33404a" stroke-width=".7"/></pattern></defs>
+              <rect width="480" height="310" fill="url(#labGrid)"/>
+              <path d="M 30 155 H 451 M 190 20 V 289" stroke="#6d7982" stroke-width="1.2"/>
+              <path d="m451 155-7-4v8zM190 20l-4 7h8z" fill="#6d7982"/>
+              <circle id="contour-circle" cx="190" cy="155" r="68" fill="#fc8059" fill-opacity=".08" stroke="#fc8059" stroke-width="2.8"/>
+              <path id="circle-direction" d="M-9 -6 3 0 -9 6" fill="none" stroke="#ff946e" stroke-width="3" stroke-linejoin="round"/>
+              <circle id="center-halo" cx="190" cy="155" r="14" fill="#fc8059" opacity=".16"/><circle id="center-dot" cx="190" cy="155" r="5.5" fill="#fc8059"/>
+              <circle id="pole-one-halo" cx="290" cy="155" r="14" fill="#7edacb" opacity=".12"/><circle id="pole-one" cx="290" cy="155" r="5.5" fill="#7edacb"/>
+              <circle id="pole-a-halo" cx="190" cy="55" r="14" fill="#7edacb" opacity="0"/><circle id="pole-a" cx="190" cy="55" r="5.5" fill="#7edacb" opacity="0"/>
+              <text id="pole-a-label" x="173" y="186" fill="#f9c5b5" font-size="17" font-family="Georgia,serif">0</text><text id="pole-b-label" x="287" y="185" fill="#b2eee2" font-size="17" font-family="Georgia,serif">1</text>
+              <text x="456" y="151" fill="#86959c" font-size="15" font-family="Georgia,serif">Re</text><text x="198" y="22" fill="#86959c" font-size="15" font-family="Georgia,serif">Im</text>
+              <text id="radius-label" x="228" y="92" fill="#ffab8f" font-size="16" font-family="Georgia,serif">r = 0.68</text>
+            </svg>
+            <div class="slider-area"><div class="slider-label-row"><label for="radius-slider">围道半径 \(r\)</label><output id="radius-output" for="radius-slider">0.68</output></div><input id="radius-slider" type="range" min="40" max="140" value="68" step="1" aria-describedby="slider-help"><div class="slider-ticks"><span>0.40</span><span id="radius-tick">\(r=1\) 时经过奇点</span><span>1.40</span></div><p id="slider-help" class="sr-only">使用左右方向键改变半径，半径为 1 时围道经过奇点，积分未定义。</p></div>
+          </div>
+          <div class="lab-results">
+            <div class="results-head"><span>当前计算 / <span id="case-title">只围住 \(z=0\)</span></span><span id="case-pill" class="case-pill">1 个奇点</span></div>
+            <div class="decomposition"><span class="tiny-label">先拆开它</span><div class="math-line" id="decomp-line">\(\frac{1}{z(z-1)}=-\frac1z+\frac{1}{z-1}\)</div></div>
+            <div class="pole-list"><div id="pole-zero-row" class="pole-row inside"><span class="pole-mark orange-bg"></span><span>\(z=0\)</span><strong>\(\Res=-1\)</strong><span class="pole-state">圈内</span></div><div id="pole-one-row" class="pole-row"><span class="pole-mark mint-bg"></span><span>\(z=1\)</span><strong>\(\Res=1\)</strong><span class="pole-state">圈外</span></div></div>
+            <div class="result-block"><span class="tiny-label">所以这圈的积分是</span><div id="integral-result" class="integral-result" aria-live="polite">\(-2\pi i\)</div><div id="result-detail" class="result-detail">\(2\pi i(-1)=-2\pi i\)</div></div>
+            <p id="lab-comment" class="lab-comment"><span>✳ 数学旁白</span> 奇点 \(1\) 站在圈外，再抢眼也暂时没有投票权。</p>
+          </div>
+        </div>
+        <div class="radius-jumps" role="group" aria-label="比较临界半径前后"><span>对比半径</span><button type="button" data-radius="99"><span class="sr-only">半径 0.99</span><span aria-hidden="true">\(0.99\)</span></button><button type="button" data-radius="100"><span class="sr-only">半径 1.00</span><span aria-hidden="true">\(1.00\)</span></button><button type="button" data-radius="101"><span class="sr-only">半径 1.01</span><span aria-hidden="true">\(1.01\)</span></button></div>
+        <div class="theorem-strip"><span>留数定理</span><strong>\(\displaystyle\oint_C f(z)\,\mathrm{d}z=2\pi i\sum_{z_k\in\operatorname{int} C}\Res(f,z_k)\)</strong><small>围道正向且简单闭合。\(f\) 在围道上解析，内部可有有限个孤立奇点。</small></div>
+      </div>
+    </section>
+
+    <section class="extension-section sec-dark" id="winding" aria-labelledby="winding-title">
+      <div class="section-wrap">
+        <div class="section-heading light-heading">
+          <h2 id="winding-title">一条路径，能绕几次？</h2>
+          <p>组合不同方向的圆，比较每个极点的绕数、它对积分的贡献，以及数值积分结果。</p>
+        </div>
+        <div id="contour-advanced"></div>
+        <div id="deform-lab"></div>
+        <div id="polygon-lab"></div>
+      </div>
+    </section>
+
+    <section class="methods-section" id="methods" aria-labelledby="methods-title"><div class="section-wrap">
+      <div class="section-heading"><span class="section-index">03 / 计算工具箱</span><h2 id="methods-title">遇到奇点，<span class="underline-orange">用哪把钥匙？</span></h2><p>先辨认极点的阶数，再选最省力的公式。</p></div>
+      <div class="method-grid">
+        <article class="method-card"><div class="method-no">01 <span>最常用</span></div><h3>一阶极点：乘回去</h3><p>若 \(z_0\) 是一阶极点，把那枚 \(z-z_0\) 乘回去，再取极限。</p><div class="method-formula">\(\displaystyle\Res(f,z_0)=\lim_{z\to z_0}(z-z_0)f(z)\)</div><div class="method-note">✳ 像把唯一闯祸的分母先取消，再看它留下什么。</div></article>
+        <article class="method-card"><div class="method-no">02 <span>有理函数捷径</span></div><h3>分母的简单零点</h3><p>若 \(f=g/h\)，\(g,h\) 在该点邻域解析，且 \(h(z_0)=0\)、\(h'(z_0)\ne 0\)，直接套用：</p><div class="method-formula">\(\displaystyle\Res(f,z_0)=\frac{g(z_0)}{h'(z_0)}\)</div><div class="method-note">✳ 若分子也在此处为零，则奇点可去，公式给出 \(0\)。</div></article>
+        <article class="method-card"><div class="method-no">03 <span>高阶极点</span></div><h3>先消极点，再求导</h3><p>若 \(z_0\) 是 \(m\) 阶极点，求 \(m-1\) 次导数后代入。</p><div class="method-formula method-formula-small">\[\begin{aligned}\Res(f,z_0)&amp;=\frac{\phi^{(m-1)}(z_0)}{(m-1)!}\\ \phi(z)&amp;=(z-z_0)^mf(z)\end{aligned}\]</div><div class="method-note">从 \(\phi(z)\) 的泰勒展开中取 \((z-z_0)^{m-1}\) 的系数，再除回 \((z-z_0)^m\)。</div></article>
+        <article class="method-card"><div class="method-no">04 <span>本质奇点</span></div><h3>展开数系数</h3><p>在本质奇点 \(z_0\) 附近展开洛朗级数，取 \((z-z_0)^{-1}\) 的系数。</p><div class="method-formula">\[\begin{gathered}e^{1/z}=1+\frac1z+\frac{1}{2z^2}+\cdots\\\Res(e^{1/z},0)=1\end{gathered}\]</div><div class="method-note">遇到乘积时，找出所有指数相加等于 \(-1\) 的项，再把它们的系数相加。</div></article>
+        <article class="method-card"><div class="method-no">05 <span>无穷远捷径</span></div><h3>全部留数之和为零</h3><p>若一个大圆能围住全部有限个孤立奇点，且 \(f\) 在其余有限点解析，那么有限留数之和等于无穷远留数取负。</p><div class="method-formula">\(\displaystyle\Res(f,\infty)=-\sum_k\Res(f,z_k)\)</div><div class="method-note">\(w=1/z\) 把逆时针大圆变成绕 \(w=0\) 的顺时针小圆。</div></article>
+      </div>
+      <div class="toolbox-extra">
+        <div class="decision-box">
+          <span class="tiny-label">DECISION HELPER · 选钥匙</span>
+          <h3>先别算，先选工具</h3>
+          <p>回答三个问题，实验室帮你选最省力的方法。</p>
+          <label class="sr-only" for="dec-type">函数类型</label><select id="dec-type"><option value="rational">有理函数 f = g/h</option><option value="elem">含 (z−z₀)ⁿ 分母的初等函数（如 eᶻ/(z−1)²）</option><option value="essential">本质奇点型（如 e^(1/z)、sin(1/z)）</option></select>
+          <label class="sr-only" for="dec-order">奇点类型</label><select id="dec-order"><option value="simple">一阶极点（简单）</option><option value="multi">m 阶极点，m ≥ 2</option><option value="removable">可去奇点 / 还不确定</option></select>
+          <label class="sr-only" for="dec-goal">目标</label><select id="dec-goal"><option value="res">求某点的留数</option><option value="int">求围道积分 ∮f dz</option><option value="inf">求 z=∞ 处的留数</option></select>
+          <button id="dec-btn" class="button button-dark" type="button">帮我选钥匙 →</button>
+          <div id="dec-out" class="decision-out" aria-live="polite"></div>
+        </div>
+        <div class="calc-box">
+          <span class="tiny-label">RESIDUE CALCULATOR · 留数计算器</span>
+          <h3>选函数、选奇点，它算给你看</h3>
+          <p>每一步都写出关键等式，复数运算已数值复核。</p>
+          <label class="sr-only" for="calc-func">选择函数</label><select id="calc-func">
+            <option value="p1">(z+2)/(z²+1)</option>
+            <option value="p2">1/[z(z−1)(z+2)]</option>
+            <option value="p3">eᶻ/(z−1)²</option>
+            <option value="p4">sin z / z</option>
+            <option value="p5">e^(1/z)</option>
+          </select>
+          <div class="pole-chips" id="calc-poles" role="group" aria-label="选择奇点"></div>
+          <ol class="calc-steps" id="calc-steps"></ol>
+          <div class="calc-final" id="calc-final" style="display:none"></div>
+        </div>
+      </div>
+    </div></section>
+
+    <section id="rational-lab" aria-labelledby="rational-lab-title"></section>
+
+    <section id="symbolic-lab" aria-labelledby="symbolic-lab-title"></section>
+
+    <section class="examples-section" id="examples" aria-labelledby="examples-title"><div class="section-wrap">
+      <div class="section-heading"><span class="section-index">04 / 分步例题</span><h2 id="examples-title">现在，<span class="underline-orange">亲手算六题。</span></h2><p>每次只看一步。先自己想一想，再点击展开。</p></div>
+      <div class="example-shell">
+        <div class="example-tabs" role="tablist" aria-label="选择例题"><button role="tab" id="tab-1" aria-controls="example-panel" aria-selected="true" class="active" data-example="0" tabindex="0">01 基础一阶极点</button><button role="tab" id="tab-2" aria-controls="example-panel" aria-selected="false" data-example="1" tabindex="-1">02 分母求导捷径</button><button role="tab" id="tab-3" aria-controls="example-panel" aria-selected="false" data-example="2" tabindex="-1">03 二阶极点</button><button role="tab" id="tab-4" aria-controls="example-panel" aria-selected="false" data-example="3" tabindex="-1">04 可去奇点</button><button role="tab" id="tab-5" aria-controls="example-panel" aria-selected="false" data-example="4" tabindex="-1">05 本质奇点</button><button role="tab" id="tab-6" aria-controls="example-panel" aria-selected="false" data-example="5" tabindex="-1">06 双极点求导</button></div>
+        <div id="example-panel" class="example-panel" role="tabpanel" aria-labelledby="tab-1"><div class="example-top"><div><span class="tiny-label">EXAMPLE <span id="example-number">01</span></span><h3 id="example-title">圈住原点，求留数</h3></div><div id="example-tag" class="example-tag">一阶极点</div></div><div class="question-box"><span>题目</span><strong id="example-question">\(f(z)=\frac{1}{z(z-1)}\)，求 \(\Res(f,0)\)</strong></div><div id="example-steps" class="example-steps"></div><div class="example-actions"><button id="next-step" class="button button-dark" type="button">揭晓下一步 <span aria-hidden="true">→</span></button><button id="reset-example" class="button button-quiet" type="button">收起</button><span id="step-counter" aria-live="polite">已揭晓 0 / 3 步</span></div><div id="example-comment" class="example-comment"></div><a class="practice-link" id="basic-follow">独立练一道同类题 →</a></div>
+      </div>
+      <div class="takeaway"><div><span class="takeaway-star">✳</span><span class="takeaway-kicker">带走一句话</span></div><strong>留数是 <span>\(-1\) 次幂的系数</span>；正向简单闭合围道的积分是 <span>圈内留数的总和乘以 \(2\pi i\)</span>。</strong><a href="#top">再绕一圈 ↑</a></div>
+    </div></section>
+
+    <section class="sec-tint" id="applications" aria-labelledby="app-title" style="padding:96px 0"><div class="section-wrap">
+      <div class="section-heading"><span class="section-index">05 / 实积分应用</span><h2 id="app-title">实积分，<span class="underline-orange">怎样选围道？</span></h2><p>先把实轴上的被积函数延拓到复平面。选择闭合路径后，既要计算圈内的留数，也要说明额外加上的路径贡献了多少。</p></div>
+      <div class="app-grid">
+        <article class="app-card wide">
+          <span class="tiny-label">SEMICIRCLE · 上半圆围道</span>
+          <h3>经典例题 \(\displaystyle\int_{-\infty}^{\infty}\frac{\mathrm{d}x}{1+x^2}=\pi\)</h3>
+          <div class="semi-flex">
+            <svg viewBox="0 0 460 230" role="img" aria-label="上半圆围道示意图：实轴从 -R 到 R 加上半圆弧围住极点 i" style="width:100%;height:auto">
+              <rect width="460" height="230" fill="#121923" rx="12"/>
+              <path d="M24 170 H436 M230 18 V212" stroke="#5b6a75" stroke-width="1.2"/>
+              <path d="M390 170 A160 160 0 0 0 70 170" fill="rgba(246,128,89,.10)" stroke="#f68059" stroke-width="3"/>
+              <path d="M70 170 H390" stroke="#7edacb" stroke-width="3"/>
+              <path d="M145 34 l12 -1 -5 -9 z" fill="#f68059"/><path d="M135 170 l-11 -6 v12 z" fill="#7edacb"/>
+              <circle id="semi-pole" cx="230" cy="90" r="6" fill="#f68059"/><text id="semi-pole-label" x="242" y="86" fill="#ffb59b" font-size="17" font-family="Georgia,serif">i</text>
+              <text x="58" y="196" fill="#9fb0ba" font-size="15" font-family="Georgia,serif">−R</text>
+              <text x="392" y="196" fill="#9fb0ba" font-size="15" font-family="Georgia,serif">R</text>
+              <text x="267" y="150" fill="#b2eee2" font-size="15">实轴段</text>
+              <text x="330" y="62" fill="#ffb59b" font-size="15">半圆弧 C_R</text>
+            </svg>
+            <div>
+              <p><strong>①</strong> 上半圆内仅有极点 \(i\)，留数为 \(\frac{1}{2i}\)。<strong>②</strong> 整圈积分为 \(2\pi i\cdot\frac{1}{2i}=\pi\)。<strong>③</strong> 大弧长度为 \(\pi R\)，弧上模至多为 \(\frac{1}{R^2-1}\)。当 \(R\to\infty\)，弧段积分趋于 \(0\)，于是实轴积分为 \(\pi\)。</p>
+              <div class="slider-area semi-area"><div class="slider-label-row"><label for="semi-slider">半圆半径 \(R\)</label><output id="semi-r-out" for="semi-slider">2.0</output></div><input id="semi-slider" type="range" min="11" max="100" value="20" step="1"><p class="semi-readout" style="margin:8px 0 0">弧段上界 \(\frac{\pi R}{R^2-1}\approx\) <strong id="semi-bound">2.094</strong><br><span id="semi-note">继续增大 \(R\)，上界趋于 \(0\)，因此弧段积分也趋于 \(0\)。</span></p></div>
+            </div>
+          </div>
+          <div class="semi-check"><p>有限半径时，实轴段与大弧的积分相加仍等于 \(\pi\)。比较实际的弧段积分和估计上界。</p>
+            <div><span>实轴段 \(2\arctan R\)</span><strong id="semi-real"></strong></div>
+            <div><span>大弧 \(\pi-2\arctan R\)</span><strong id="semi-actual"></strong></div>
+          </div>
+        </article>
+        <article class="app-card"><span class="tiny-label">约当引理与小弧避极点</span><h3><span class="sr-only">正弦积分</span>\(\displaystyle\int_0^\infty\frac{\sin x}{x}\,\mathrm{d}x=\frac{\pi}{2}\)</h3><p>沿上半平面闭合 \(\frac{e^{iz}}{z}\)，并以小半圆从上方绕开 \(0\)。因大弧上 \(\max |1/z|=1/R\to0\)，约当引理给出大弧积分趋于 \(0\)。</p><div class="app-formula">小弧从 \(-\varepsilon\) 顺时针走到 \(+\varepsilon\)，积分趋于 \(-i\pi\)。</div><p>围道内部无极点，实轴积分的柯西主值为 \(i\pi\)。取虚部后，\(\frac{\sin x}{x}\) 在 \(0\) 可补值且是偶函数，在无穷远处由狄利克雷判别法收敛，半轴积分为 \(\pi/2\)。</p></article>
+        <article class="app-card"><span class="tiny-label">矩形围道与虚轴平移</span><h3><span class="sr-only">双曲正割积分</span>\(\displaystyle\int_{-\infty}^{\infty}\frac{\mathrm{d}x}{\cosh x}=\pi\)</h3><p>用高度为 \(\pi\) 的矩形。\(\cosh(z+i\pi)=-\cosh z\)，上边方向的负号与函数的负号相消，两条水平边给出同样的积分。两条竖边的积分随宽度增大而趋于零。</p><div class="app-formula">\(2I=2\pi i\,\Res\!\left(\frac{1}{\cosh z},\frac{i\pi}{2}\right)=2\pi\)</div><p><a class="example-link" href="#worked-sech-rectangle">查看四条边的完整计算 →</a></p></article>
+        <article class="app-card"><span class="tiny-label">钥匙孔围道与分支割线</span><h3><span class="sr-only">幂函数的半轴积分</span>\(\displaystyle\int_0^\infty\frac{x^{a-1}}{1+x}\,\mathrm{d}x=\frac{\pi}{\sin(\pi a)}\)</h3><p>沿正实轴的上岸向外走、下岸向内走。下岸的函数值多一个相位因子 \(e^{2\pi ia}\)，两岸积分合为 \((1-e^{2\pi ia})I\)。大弧和小弧的积分在 \(0&lt;a&lt;1\) 时都趋于零，剩下的贡献由 \(z=-1\) 的留数给出。</p><div class="app-formula">\((1-e^{2\pi ia})I=2\pi i\,\Res(f,-1)\)</div><p><a class="example-link" href="#worked-keyhole-branch">查看相位与圆弧估计 →</a></p></article>
+        <article class="app-card"><span class="tiny-label">三角有理式与单位圆</span><h3><span class="sr-only">周期三角积分</span>\(\displaystyle\int_0^{2\pi}\frac{\mathrm{d}\theta}{2+\cos\theta}=\frac{2\pi}{\sqrt3}\)</h3><p>把 \(\cos\theta\)、\(\sin\theta\) 换成 \(\frac{z+z^{-1}}{2}\) 与 \(\frac{z-z^{-1}}{2i}\)，并用 \(\frac{\mathrm{d}z}{iz}\) 替换 \(\mathrm{d}\theta\)。本题的极点为 \(-2\pm\sqrt3\)，只有 \(-2+\sqrt3\) 在单位圆内。做其他题时，也要检查化简后的 \(z=0\) 和单位圆上的奇点。</p><div class="app-formula">\(z=e^{i\theta},\quad\mathrm{d}z=iz\,\mathrm{d}\theta\)</div></article>
+      </div>
+      <div id="integral-studio"></div>
+    </div></section>
+
+    <section id="rouche-lab" aria-labelledby="rouche-lab-title"></section>
+
+    <section id="physics-apps" aria-labelledby="physics-apps-title"></section>
+
+    <section id="advanced-examples" aria-labelledby="advanced-examples-title"></section>
+
+    <section class="sec-dark" id="infinity" aria-labelledby="inf-title" style="padding:96px 0"><div class="section-wrap">
+      <div class="section-heading light-heading"><span class="section-index">06 / 无穷远留数</span><h2 id="inf-title">数完有限处，<br><span class="underline-orange">再看无穷远。</span></h2><p>当 \(f\) 在有限处只有有限个孤立奇点，且其余有限点解析时，有限留数与无穷远留数之和为 \(0\)。</p></div>
+      <div class="inf-flex">
+        <div class="inf-card">
+          <span class="tiny-label" style="color:#93a3ad">SUM CHECKER · 总和演示</span>
+          <h3>选一个函数，看留数配平</h3>
+          <label class="sr-only" for="inf-select">选择函数</label><select id="inf-select">
+            <option value="B">(z+2)/(z²+1)：∞ 处非零</option>
+            <option value="A" selected>1/[z(z−1)]：经典抵消</option>
+            <option value="C">1/(z²+1)：处处配平为 0</option>
+            <option value="D">1/[z(z−1)(z+2)]：三极点</option>
+            <option value="E">eᶻ/z：∞ 为本质奇点</option>
+          </select>
+          <div id="inf-bars"></div>
+          <div class="inf-sum" id="inf-sum" aria-live="polite"></div>
+        </div>
+        <div class="inf-card">
+          <span class="tiny-label" style="color:#93a3ad">DEFINITION · 定义与用法</span>
+          <h3>\(\Res(f,\infty)\) 与 \(1/z\) 系数的负值</h3>
+          <p>令 \(w=1/z\) 把 \(\infty\) 搬到有限处。无穷远留数等于 \(f\) 在无穷远附近洛朗展开中 \(1/z\) 项系数的相反数。负号来自逆时针大圆在代换后变成顺时针小圆。</p>
+          <div class="app-formula" style="background:#0f161d;border-color:#3a4652;color:#e9e2d4">\(\displaystyle\Res(f,\infty)=-\Res\!\left(\frac{f(1/w)}{w^2},0\right)\)</div>
+          <p>取 \(f(z)=\frac{z+2}{z^2+1}\)。在 \(i\) 和 \(-i\) 处的留数分别为 \(\frac12-i\) 和 \(\frac12+i\)，总和为 \(1\)，所以 \(\Res(f,\infty)=-1\)。也可展开 \(f(z)=\frac1z+\frac{2}{z^2}+\cdots\)，取 \(1/z\) 的系数再变号。</p>
+          <p>只要 \(f\) 在某个外部区域 \(|z|&gt;R\) 解析，就可在 \(\infty\) 定义留数。即使 \(\infty\) 是本质奇点也成立。例如 \(e^z/z\) 的 \(1/z\) 项系数是 \(1\)，所以 \(\Res(f,\infty)=-1\)。若奇点一路延伸到无穷远（如 \(\tan z\) 的极点），则不存在这样的外部圆环。</p>
+        </div>
+      </div>
+      <div id="riemann-lab"></div>
+    </div></section>
+
+    <section id="series-sum-lab" aria-labelledby="series-sum-title"></section>
+
+    <section id="practice" aria-labelledby="practice-title" style="padding:96px 0"><div class="section-wrap">
+      <div class="section-heading"><span class="section-index">07 / 练习场</span><h2 id="practice-title">先做八题，<span class="underline-orange">找到薄弱点。</span></h2><p>每题都有推导。测完可以只重做错题，或用下方的随机题继续练习。</p></div>
+      <div class="quiz-box">
+        <div class="quiz-head"><span class="tiny-label"><span id="quiz-mode">基础摸底 · 共 8 题</span></span><span class="quiz-score" id="quiz-score">得分 0 / 8</span></div>
+        <p class="quiz-q" id="quiz-q" tabindex="-1" aria-live="polite"></p>
+        <div class="quiz-opts" id="quiz-opts"></div>
+        <div class="quiz-exp" id="quiz-exp" aria-live="polite"></div>
+        <div class="quiz-actions">
+          <button id="quiz-next" class="button button-dark" type="button" style="display:none">下一题 →</button>
+          <button id="quiz-retry" class="button button-dark" type="button" hidden>只重做错题</button>
+          <button id="quiz-restart" class="button button-primary" type="button" style="display:none">重新开始</button>
+          <span id="quiz-progress" class="tiny-label" style="color:#7a6e62"></span>
+        </div>
+      </div>
+      <div class="gen-box" style="margin-top:16px">
+        <span class="tiny-label">随机出题 · 简单极点与约分</span>
+        <h3 style="margin:6px 0 14px;font-size:19px">求这个点的留数</h3>
+        <div class="gen-q" id="gen-q" aria-live="polite">点击下方按钮生成题目</div>
+        <p class="gen-guide">支持分数或算式，如 -1/3、sqrt(2)/2。近似值至少填四位小数，纯实数的虚部填 0。</p>
+        <div class="re-inputs">
+          <div><label for="gen-re">实部 Re</label><input id="gen-re" type="text" maxlength="96" placeholder="如 0.5 或 -1.25" autocomplete="off"></div>
+          <div><label for="gen-im">虚部 Im（i 的系数）</label><input id="gen-im" type="text" maxlength="96" placeholder="如 -0.25；纯实数填 0" autocomplete="off"></div>
+        </div>
+        <div class="math-pad" data-target-group="gen" role="group" aria-label="快捷输入数学符号">
+          <button type="button" data-insert="-">−</button>
+          <button type="button" data-insert="/">/</button>
+          <button type="button" data-insert="sqrt()">sqrt()</button>
+          <button type="button" data-insert="pi">π</button>
+          <button type="button" data-insert="e">e</button>
+          <button type="button" data-insert="^">^</button>
+        </div>
+        <div class="gen-actions">
+          <button id="gen-check" class="button button-dark" type="button" disabled>检查答案</button>
+          <button id="gen-reveal" class="button button-quiet" type="button">看分步解析</button>
+          <button id="gen-new" class="button button-primary" type="button">换一题 ↻</button>
+          <span id="gen-msg" class="check-msg" aria-live="polite"></span>
+        </div>
+        <div class="gen-solution" id="gen-solution">
+          <ol class="calc-steps" id="gen-steps"></ol>
+          <div class="calc-final" id="gen-final"></div>
+        </div>
+      </div>
+      <div id="blitz-drill"></div>
+    </div></section>
+
+    <section id="practice-advanced" aria-labelledby="practice-advanced-title"></section>
+
+    <section class="sec-tint" id="cheatsheet" aria-labelledby="cheat-title" style="padding:96px 0"><div class="section-wrap">
+      <div class="section-heading"><span class="section-index">08 / 速查与避坑</span><h2 id="cheat-title">留数公式<span class="underline-orange">速查</span></h2><p>按公式核对适用条件与典型算例。下方列出六个常见错误。</p></div>
+      <div class="cheat-table-scroll" tabindex="0" role="region" aria-label="留数公式表">
+      <table class="cheat-table">
+        <thead><tr><th style="width:34%">公式</th><th style="width:38%">成立条件</th><th>例子</th></tr></thead>
+        <tbody>
+          <tr><td class="cf">\(\Res(f,z_0)=a_{-1}\)</td><td>取 \(z_0\) 的穿孔邻域 \(0&lt;|z-z_0|&lt;R\) 内的局部洛朗展开</td><td>\(\Res(e^{1/z},0)=1\)</td></tr>
+          <tr><td class="cf">\(\Res=\lim_{z\to z_0}(z-z_0)f(z)\)</td><td>\(z_0\) 是一阶极点</td><td>\(\frac{1}{z(z-1)}\) 在 \(0\) 处留数为 \(-1\)</td></tr>
+          <tr><td class="cf">\(\Res=\frac{g(z_0)}{h'(z_0)}\)</td><td>\(f=g/h\)，\(g,h\) 在该点邻域解析，\(h(z_0)=0\) 且 \(h'(z_0)\ne0\)</td><td>\(\frac{z+2}{z^2+1}\) 在 \(i\) 处留数为 \(\frac12-i\)</td></tr>
+          <tr><td class="cf">\(\Res=\frac{\phi^{(m-1)}(z_0)}{(m-1)!}\)<br>\(\phi=(z-z_0)^m f\)</td><td>\(z_0\) 是 \(m\) 阶极点</td><td>\(\frac{e^z}{(z-1)^2}\) 在 \(1\) 处留数为 \(e\)</td></tr>
+          <tr><td class="cf">\(\oint_C f\,\mathrm{d}z=2\pi i\sum_k\Res(f,z_k)\)</td><td>\(C\) 正向简单闭合，\(f\) 在 \(C\) 上无奇点，内部仅有限个孤立奇点 \(z_k\)</td><td>两个留数 \(-1,1\) 给出 \(2\pi i(-1+1)=0\)</td></tr>
+          <tr><td class="cf">\(\Res(f,\infty)=-\sum_k\Res(f,z_k)\)</td><td>\(f\) 在有限处仅有有限个孤立奇点，其余有限点均解析</td><td>\(\frac{z+2}{z^2+1}\) 在无穷远处留数为 \(-1\)</td></tr>
+          <tr><td class="cf">顺时针 \(\oint_C f\,\mathrm{d}z=-2\pi i\sum_k\Res(f,z_k)\)</td><td>方向取负，其余条件不变</td><td>顺时针 \(\oint_C \frac{\mathrm{d}z}{z}=-2\pi i\)</td></tr>
+          <tr><td class="cf">\(\int_{-\infty}^{\infty} f(x)\,\mathrm{d}x\)<br>\(=2\pi i\sum_{\operatorname{Im}z_k&gt;0}\Res(f,z_k)\)</td><td>实轴上无奇点，实轴积分收敛，大弧积分消失，充分大的半圆包住全部上半平面奇点</td><td>\(\int_{-\infty}^{\infty}\frac{\mathrm{d}x}{1+x^2}=\pi\)</td></tr>
+          <tr><td class="cf">\(\oint_C f\,\mathrm{d}z\)<br>\(=2\pi i\sum_a \Ind(C,a)\Res(f,a)\)</td><td>例如 \(f\) 在复平面上除有限个孤立奇点外解析，且闭合分段光滑路径 \(C\) 避开奇点</td><td>逆时针绕 \(0\) 两次，\(\oint_C \frac{\mathrm{d}z}{z}=4\pi i\)</td></tr>
+          <tr><td class="cf">\(\frac1{2\pi i}\oint_C\frac{f'}{f}\,\mathrm{d}z=N-P\)</td><td>\(f\) 在正向简单闭合围道及其内部亚纯，边界无零点与极点，\(N\) 和 \(P\) 按重数计</td><td>\(f(z)=\frac{z^3}{z-1}\)，\(|z|=2\) 时 \(N-P=2\)</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="pitfall-list">
+        <div class="pitfall"><strong>坑 1 · 绕行方向</strong>顺时针绕行要乘 \(-1\)。围道实验里切换方向，观察积分如何变号。</div>
+        <div class="pitfall"><strong>坑 2 · 极点压在围道上</strong>半径 \(r=1\) 时 \(z=1\) 在圆周上，普通围道积分未定义。</div>
+        <div class="pitfall"><strong>坑 3 · 阶数与留数</strong>\(\frac1{z^2}\) 和 \(\frac1{z^3}\) 在 \(0\) 处的留数都为 \(0\)。关键是 \(z^{-1}\) 项的系数。</div>
+        <div class="pitfall"><strong>坑 4 · 本质奇点</strong>\(e^{1/z}\) 有无穷多负幂项。直接读出 \(1/z\) 的系数，得到留数 \(1\)。</div>
+        <div class="pitfall"><strong>坑 5 · 可去奇点</strong>\(\frac{\sin z}{z}\) 在 \(0\) 处的留数为 \(0\)，补上极限值 \(1\) 后处处解析。</div>
+        <div class="pitfall"><strong>坑 6 · 无穷远留数的负号</strong>\(\Res(f,\infty)\) 等于洛朗展开中 \(1/z\) 项系数的相反数。</div>
+      </div>
+      <p style="font-size:14px;color:#525d63;margin-top:14px">✳ 数学旁白：速查表只省“选公式”的时间，不省“验条件”的时间——先确认奇点类型与围道位置，再套公式。</p>
+      <div class="reference-links">
+        <h3>继续阅读</h3>
+        <p>英文讲义与习题，打开链接时需要联网。</p>
+        <a href="https://ocw.mit.edu/courses/18-04-complex-variables-with-applications-spring-2018/resources/lecture-notes/">MIT 18.04 · 第 7–9 讲</a>
+        <a href="https://complexanalysis.org/web/sec_residue-thm.html">留数定理及证明</a>
+        <a href="https://complexanalysis.org/web/sec_indented-integrals.html">凹口围道与主值</a>
+        <a href="https://complexanalysis.org/web/sec_argument-rouche.html">辐角原理与鲁歇定理</a>
+      </div>
+      <div class="print-row">
+        <button class="button button-dark" type="button" onclick="window.print()">🖨 打印速查页</button>
+        <a class="text-link" href="#concept">回概念区复习 ↑</a>
+        <a class="text-link" href="#practice">再去刷两道随机题 →</a>
+      </div>
+    </div></section>
+  </main>
+  <section id="worksheet" aria-label="练习单"></section>
+  <footer class="site-footer"><div class="section-wrap footer-inner"><div class="brand"><span class="brand-symbol">∮</span><span>留数<span class="brand-light">实验室</span></span></div><p>把复变函数，从“看不懂”变成“看得见”。</p><span>MADE FOR CURIOUS MINDS · 2026</span></div></footer>
+</body>
+</html>

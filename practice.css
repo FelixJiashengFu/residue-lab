@@ -1,0 +1,413 @@
+#practice-advanced {
+  --drill-surface: #fffdf8;
+  --drill-soft: #f3eee4;
+  --drill-line: #d8d2c8;
+  --drill-muted: #58636a;
+  --drill-accent: #a23e22;
+  padding: clamp(64px, 8vw, 96px) 0;
+  background: #faf7f0;
+  border-block: 1px solid var(--drill-line);
+}
+
+#practice-advanced [hidden] {
+  display: none !important;
+}
+
+.practice-drill-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  background: var(--drill-soft);
+  border: 1px solid var(--drill-line);
+  border-radius: 12px;
+}
+
+.practice-drill-toolbar label,
+.practice-drill-fields label {
+  display: grid;
+  gap: 6px;
+  color: var(--drill-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.practice-drill-toolbar label {
+  flex: 0 1 11rem;
+}
+
+.practice-drill-toolbar select,
+.practice-drill-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 11px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #aaa197;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.practice-drill-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(245px, .38fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.practice-drill-card,
+.practice-drill-sidebar {
+  padding: clamp(18px, 3.5vw, 32px);
+  background: var(--drill-surface);
+  border: 1px solid var(--drill-line);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.practice-drill-sidebar {
+  background: var(--drill-soft);
+}
+
+.practice-drill-sidebar h3 {
+  margin-bottom: 14px;
+  font-size: 19px;
+  letter-spacing: -.04em;
+}
+
+.practice-drill-sidebar h4 {
+  margin: 22px 0 8px;
+  font-size: 15px;
+}
+
+.practice-drill-sidebar p {
+  margin-bottom: 12px;
+  color: var(--drill-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.practice-drill-sidebar p:last-child {
+  margin-bottom: 0;
+}
+
+.practice-drill-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  align-items: center;
+  margin-bottom: 12px;
+  color: var(--drill-accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.practice-drill-status {
+  color: var(--drill-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.practice-drill-prompt {
+  margin: 0 0 16px;
+  color: var(--ink);
+  font-size: clamp(18px, 2.4vw, 24px);
+  font-weight: 700;
+  line-height: 1.58;
+  letter-spacing: -.025em;
+}
+
+#practice-advanced .katex {
+  font-size: 1em;
+  letter-spacing: normal;
+}
+
+#practice-advanced .katex-display {
+  margin: .4em 0;
+  padding: .12em 0;
+  overflow-x: auto;
+}
+
+.practice-drill-form fieldset {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.practice-drill-form legend {
+  margin-bottom: 8px;
+  padding: 0;
+  color: var(--drill-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.practice-drill-options,
+.practice-drill-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+}
+
+.practice-drill-fields input {
+  font-family: var(--mono);
+}
+
+.practice-drill-input-note {
+  grid-column: 1 / -1;
+  margin: 2px 0 0;
+  color: var(--drill-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.practice-drill-options label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 11px 12px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #aaa197;
+  border-radius: 7px;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.practice-drill-options label:hover,
+.practice-drill-options label:has(input:checked) {
+  border-color: var(--drill-accent);
+  background: #fbece3;
+}
+
+.practice-drill-options label:has(input:disabled) {
+  cursor: default;
+}
+
+.practice-drill-options input {
+  flex: 0 0 auto;
+  margin: 3px 0 0;
+  accent-color: var(--drill-accent);
+}
+
+.practice-drill-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.practice-drill-toolbar button,
+.practice-drill-controls button {
+  min-height: 44px;
+  padding: 9px 13px;
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #aaa197;
+  border-radius: 7px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.practice-drill-toolbar button:not(:disabled):hover,
+.practice-drill-controls button:not(:disabled):hover {
+  border-color: var(--drill-accent);
+  background: #fbece3;
+}
+
+.practice-drill-toolbar .button-primary,
+.practice-drill-controls .button-primary,
+.practice-drill-controls button[type="submit"] {
+  background: var(--orange);
+  border-color: var(--orange);
+}
+
+.practice-drill-toolbar .button-primary:not(:disabled):hover,
+.practice-drill-controls .button-primary:not(:disabled):hover,
+.practice-drill-controls button[type="submit"]:not(:disabled):hover {
+  background: #ff9b76;
+}
+
+.practice-drill-toolbar button:disabled,
+.practice-drill-controls button:disabled {
+  color: #5e6364;
+  background: var(--drill-soft);
+  border-color: var(--drill-line);
+  cursor: default;
+  transform: none;
+}
+
+.practice-drill-feedback {
+  margin: 0;
+}
+
+.practice-drill-feedback:not(:empty),
+.practice-drill-hints,
+.practice-drill-solution {
+  margin: 15px 0 0;
+  padding: 12px 14px;
+  background: var(--drill-soft);
+  border-left: 3px solid #7b7366;
+  border-radius: 0 7px 7px 0;
+  font-size: 14px;
+  line-height: 1.68;
+}
+
+.practice-drill-feedback[data-state="correct"] {
+  color: #174c37;
+  background: #e8f4ea;
+  border-left-color: #3d8c65;
+}
+
+.practice-drill-feedback[data-state="incorrect"],
+.practice-drill-feedback[data-state="error"] {
+  color: #862f19;
+  background: #fbece3;
+  border-left-color: var(--drill-accent);
+}
+
+.practice-drill-hints,
+.practice-drill-solution {
+  border-left-color: #b9875b;
+}
+
+.practice-drill-hints h4,
+.practice-drill-solution h4 {
+  margin: 0 0 6px;
+}
+
+.practice-drill-hints :is(ul, ol),
+.practice-drill-solution :is(ul, ol) {
+  margin: 6px 0 0;
+  padding-left: 25px;
+}
+
+.practice-drill-solution p {
+  margin: 8px 0 0;
+  font-weight: 700;
+}
+
+.practice-drill-hints li + li,
+.practice-drill-solution li + li {
+  margin-top: 5px;
+}
+
+.practice-drill-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+
+.practice-drill-stats > div {
+  min-width: 0;
+  padding: 9px 7px;
+  background: var(--drill-surface);
+  border: 1px solid var(--drill-line);
+  border-radius: 7px;
+}
+
+.practice-drill-stats dt {
+  color: var(--drill-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.practice-drill-stats dd {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 21px;
+  line-height: 1.2;
+}
+
+.practice-drill-summary:not(:empty) {
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--drill-line);
+}
+
+.practice-drill-review {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.practice-drill-review li + li {
+  border-top: 1px solid var(--drill-line);
+}
+
+.practice-drill-review-button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 5px;
+  color: var(--drill-accent);
+  background: transparent;
+  border: 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  line-height: 1.45;
+}
+
+.practice-drill-review-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.practice-drill-progress {
+  width: 100%;
+  height: 7px;
+  margin: 4px 0 13px;
+  accent-color: var(--drill-accent);
+}
+
+#practice-advanced :is(button, input, select):focus-visible,
+.practice-drill-prompt:focus-visible {
+  outline: 2px solid var(--drill-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .practice-drill-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .practice-drill-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 13px;
+  }
+
+  .practice-drill-toolbar button {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .practice-drill-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media print {
+  #practice-advanced {
+    padding: 18px 0;
+    background: #fff;
+  }
+
+  .practice-drill-toolbar,
+  .practice-drill-controls {
+    display: none;
+  }
+}
