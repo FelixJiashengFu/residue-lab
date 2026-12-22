@@ -537,6 +537,26 @@ async function newLabs(p) {
   await p.click('#blitz-start');
   assert.match(await text(p, '#blitz-score'), /0 \/ 8/);
 
+  // 3D Riemann Sphere lab
+  await p.click('[data-riemann-func="tan-noniso"]');
+  assert.match(await text(p, '#riemann-inf'), /不存在/);
+  await p.click('[data-riemann-func="nonzero-inf"]');
+  await p.click('[data-rview="north"]');
+
+  // Cauchy Deformation lab
+  await p.click('[data-dshape="blob"]');
+  await p.fill('#deform-s', '1');
+  await p.dispatchEvent('#deform-s', 'input');
+  assert.match(await text(p, '#deform-err'), /< 1e−10|e-/);
+
+  // Physics & Engineering Apps tabs
+  for (const tab of ['laplace', 'propagator', 'ztrans', 'kk']) {
+    await p.click(`[data-phys-tab="${tab}"]`);
+  }
+  await p.click('[data-phys-tab="propagator"]');
+  await p.click('[data-prop="fey"]');
+  assert.match(await text(p, '#prop-note'), /费曼/);
+
   // Argument Principle & Rouche Homotopy Lab
   await p.click('[data-rouche-preset="quintic"]');
   assert.match(await text(p, '#rouche-winding'), /\+1 圈/);

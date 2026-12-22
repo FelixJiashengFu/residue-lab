@@ -16,6 +16,7 @@ const sections = [
   ['laurent-annulus','三个收敛域','比较局部留数和圆环上的展开'],
   ['contour','单圆围道实验','拖动半径，反转方向，判断边界'],
   ['winding','复合围道与绕数','带孔圆环、交叠闭路、采样积分和误差'],
+  ['deform-lab','柯西围道变形同伦','把大围道收缩为三个小圆，实时核对积分守恒'],
   ['polygon-lab','自由多边形围道与角度仪','点画任意闭路、8字双环、五角星与连续辐角曲线'],
   ['methods','计算方法与选式','选择求导、极限或展开'],
   ['rational-lab','精确留数计算台','算式输入、因式分解、部分分式展开与洛朗主部'],
@@ -25,8 +26,10 @@ const sections = [
   ['applications','实积分应用','半圆、主值、矩形、钥匙孔与单位圆'],
   ['integral-studio','八大实积分围道工作台','分段高斯求积核对半圆、主值、矩形、钥匙孔、单位圆、四分之一圆、sinx/x、狗骨头'],
   ['rouche-lab','辐角原理与 Rouché 同伦','双平面映射实时数零点与播放同伦变形'],
+  ['physics-apps','物理与工程留数应用','拉普拉斯 Bromwich 围道、因果传播子、Z 逆变换、Kramers–Kronig 色散'],
   ['advanced-examples','进阶分步例题','实积分、级数、用辐角原理数零点'],
   ['infinity','无穷远留数','对照大圆与有限处的留数'],
+  ['riemann-lab','3D 黎曼球面与球极投影','旋转球体观察大圆爬向北极 ∞ 并反转方向'],
   ['series-sum-lab','离散留数求和实验室','余切/余割正方形围道求巴塞尔问题 π²/6 与 π⁴/90'],
   ['practice','摸底与随机练习','八题摸底、错题复测、随机出题'],
   ['blitz-drill','闪电判阶与直觉连击','8 题快问快答，支持数字键 1–4'],
@@ -59,7 +62,10 @@ const glossary = [
   ['symbolic-lab','形式洛朗级数 · formal Laurent series','通过泰勒递推与级数除法直接完成公因子约分和留数读取。'],
   ['series-sum-lab','巴塞尔问题 · Basel problem','用 π cot(πz)/z² 的三阶极点留数 −π²/3 算出 ∑1/n² = π²/6。'],
   ['integral-studio','狗骨头围道 · dogbone contour','包围有限支割线 [−1,1] 的哑铃/共焦椭圆围道，可借无穷远留数计算积分。'],
-  ['phase-lab','共形网格 · conformal grid','在像平面铺设正交棋盘线，直观观察解析映射保角与极点畸变。']
+  ['phase-lab','共形网格 · conformal grid','在像平面铺设正交棋盘线，直观观察解析映射保角与极点畸变。'],
+  ['riemann-lab','黎曼球面 · Riemann sphere','通过球极投影把无穷远搬到北极，解释大圆绕向翻转与负号来源。'],
+  ['deform-lab','围道变形 · Cauchy deformation','不跨过奇点地连续变形闭路，积分为恒定值。'],
+  ['physics-apps','Bromwich 围道 / 因果传播子','拉普拉斯逆变换、量子场论 ±iε 处方、Z 逆变换与色散关系的统一核心。']
 ];
 const normalize = str => str.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
 const index = [];

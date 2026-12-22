@@ -13,6 +13,9 @@ import { analyzeRational, partialFractions } from '../dist/rational-lab.js';
 import { SYMBOLIC_PRESETS, analyzeSymbolicResidue } from '../dist/symbolic-lab.js';
 import { SERIES_MODES, evaluateSeriesSum } from '../dist/series-sum-lab.js';
 import { BLITZ_POOL } from '../dist/speed-drill.js';
+import { RIEMANN_FUNCS, stereoToSphere } from '../dist/riemann-lab.js';
+import { evaluateDeformationIntegral } from '../dist/deform-lab.js';
+import { PHYSICS_TABS } from '../dist/physics-apps.js';
 
 const approx = (actual, expected, tol = 1e-6, msg = '') => {
   assert.ok(cAbs(cSub(actual, expected)) < tol, `${msg} got (${actual.re}, ${actual.im}), expected (${expected.re}, ${expected.im})`);
@@ -237,4 +240,23 @@ test('discrete cotangent and cosecant series sums converge to exact closed forms
   }
   assert.ok(evaluateSeriesSum('basel-z4', 10).tailErr < 5e-4);
   assert.ok(evaluateSeriesSum('csc-alt', 10, 1.0).tailErr < 1e-2);
+});
+
+test('Riemann sphere stereographic projection stays on the unit sphere and maps poles properly', () => {
+  assert.deepEqual(stereoToSphere(0, 0), [0, 0, -1]);
+  const eq = stereoToSphere(1, 0);
+  assert.ok(Math.abs(eq[2]) < 1e-12 && Math.abs(Math.hypot(...eq) - 1) < 1e-12);
+  const far = stereoToSphere(1e4, -2e4);
+  assert.ok(far[2] > 0.99999 && Math.abs(Math.hypot(...far) - 1) < 1e-12);
+  assert.equal(RIEMANN_FUNCS.length, 5);
+  assert.equal(PHYSICS_TABS.length, 4);
+});
+
+test('Cauchy deformation keeps the loop integral invariant from outer hull to 3 small circles', () => {
+  for (const shape of ['square', 'blob']) {
+    for (const s of [0, 0.25, 0.5, 0.75, 0.9, 1.0]) {
+      const res = evaluateDeformationIntegral(s, shape);
+      assert.ok(res.err < 1e-5, `${shape} s=${s} err=${res.err}`);
+    }
+  }
 });
