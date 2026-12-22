@@ -1,0 +1,195 @@
+#polygon-lab {
+  margin-top: 24px;
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+.poly-wind-shell {
+  background: #17222d;
+  border: 1px solid #324252;
+  border-radius: 16px;
+  padding: clamp(18px, 3vw, 28px);
+  color: #f3ede3;
+}
+
+.poly-wind-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.poly-wind-head h3 {
+  margin: 4px 0 0;
+  font-size: 21px;
+  color: #fffdf8;
+}
+
+.poly-wind-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.poly-wind-presets button {
+  min-height: 38px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid #445565;
+  background: #111922;
+  color: #d6e1e7;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.poly-wind-presets button[aria-pressed="true"] {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: #18110c;
+}
+
+.poly-wind-note {
+  margin: 0 0 14px;
+  font-size: 14px;
+  color: #bdcdd6;
+  line-height: 1.65;
+}
+
+.poly-wind-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+
+#poly-wind-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #334555;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.poly-wind-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.poly-wind-actions button,
+.poly-wind-actions select {
+  min-height: 38px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid #495a69;
+  background: #0f161d;
+  color: #edf3f5;
+  font-size: 13px;
+}
+
+.poly-wind-actions button:hover {
+  border-color: var(--mint);
+}
+
+.poly-wind-actions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #cbd8df;
+  margin-left: auto;
+}
+
+.poly-walk-label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 10px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #d1dee4;
+}
+
+.poly-walk-label output {
+  font-family: var(--mono);
+  color: var(--mint);
+}
+
+.poly-walk-label input[type="range"] {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+}
+
+.odometer-fig {
+  margin: 0 0 12px;
+}
+
+.odometer-fig figcaption {
+  font-size: 13px;
+  color: #cad8df;
+  margin-bottom: 7px;
+}
+
+#poly-odometer {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid #2e404e;
+}
+
+.poly-wind-right .winding-table {
+  margin-top: 8px;
+}
+
+.poly-wind-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.poly-wind-summary > div:last-child {
+  grid-column: 1 / -1;
+}
+
+.poly-wind-summary > div {
+  background: #0f161d;
+  border: 1px solid #2d3e4d;
+  border-radius: 8px;
+  padding: 10px 11px;
+  display: grid;
+  gap: 4px;
+}
+
+.poly-wind-summary span {
+  font-size: 11.5px;
+  color: #9cb0bc;
+}
+
+.poly-wind-summary strong {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--mint);
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+@media (max-width: 960px) {
+  .poly-wind-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .poly-wind-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .poly-wind-actions label {
+    margin-left: 0;
+  }
+}

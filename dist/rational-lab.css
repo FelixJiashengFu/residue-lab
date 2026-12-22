@@ -431,3 +431,19 @@
 
 #circle-function { font-size:19px; margin-bottom:10px; padding-block:8px; }
 .rational-output { scroll-margin-top:10px; }
+.rational-pf {
+  background:#f5efe5;
+  border:1px solid var(--line);
+  border-left:4px solid var(--orange-dark);
+  border-radius:8px;
+  padding:10px 14px;
+  margin:-4px 0 14px;
+  font-size:15px;
+}
+.rational-pf-label {
+  display:block;
+  font-size:11.5px;
+  font-weight:700;
+  color:var(--orange-dark);
+  margin-bottom:4px;
+}

@@ -456,6 +456,7 @@ async function chromiumChecks() {
   await review(p);
   await exam(p);
   await migration(p);
+  await newLabs(p);
   await checkPage(p);
   await p.close();
   if (existsSync(offline)) {
@@ -466,6 +467,71 @@ async function chromiumChecks() {
     console.log('Offline HTML, network disabled OK');
   }
   if (process.argv.includes('--full')) await fullCourse();
+}
+
+async function newLabs(p) {
+  // Phase Portrait & Cauchy-Laurent Microscope
+  await p.click('[data-phase-preset="double-pole"]');
+  assert.match(await text(p, '#phase-kind-badge'), /2 阶极点/);
+  assert.equal(await text(p, '#phase-res-val'), '0');
+  await p.click('[data-phase-preset="annulus"]');
+  assert.match(await text(p, '#phase-res-val'), /−1/);
+  await p.click('[data-phase-r="0.5"]');
+  assert.equal(await text(p, '#phase-res-val'), '0');
+  await p.click('[data-phase-r="2.4"]');
+  assert.equal(await text(p, '#phase-res-val'), '0');
+  await p.fill('#phase-expr-input', 'exp(iz)/z');
+  await p.click('.phase-expr-form button[type=submit]');
+  assert.match(await text(p, '#phase-expr-msg'), /已绘制/);
+  await p.click('[data-phase-r="0.5"]');
+  assert.equal(await text(p, '#phase-res-val'), '1');
+  // Test invalid expression error handling
+  await p.fill('#phase-expr-input', 'eval(z)');
+  await p.click('.phase-expr-form button[type=submit]');
+  assert.equal(await p.getAttribute('#phase-expr-msg', 'data-state'), 'error');
+
+  // Polygon Winding Odometer
+  await p.click('[data-poly-preset="figure8"]');
+  assert.match(await text(p, '#poly-rows'), /\+1[\s\S]*−1/);
+  await p.click('[data-poly-preset="pentagram"]');
+  assert.match(await text(p, '#poly-rows'), /\+2/);
+  await p.selectOption('#poly-target', '1');
+  await p.click('#poly-reverse');
+  assert.match(await text(p, '#poly-rows'), /−2/);
+
+  // Partial Fractions inside Rational Lab
+  await p.click('.rational-presets [data-preset="4"]');
+  assert.match(await math(p, '.rational-pf'), /z/);
+
+  // 6-Mode Real Integral Studio
+  for (const mode of ['semicircle', 'indent', 'rectangle', 'keyhole', 'unit-circle', 'quarter']) {
+    await p.click(`[data-studio-mode="${mode}"]`);
+    assert.match(await text(p, '#studio-err'), /< 1e−10|e-/);
+  }
+
+  // Argument Principle & Rouche Homotopy Lab
+  await p.click('[data-rouche-preset="quintic"]');
+  assert.match(await text(p, '#rouche-winding'), /\+1 圈/);
+  assert.match(await text(p, '#rouche-ineq'), /满足/);
+  await p.click('[data-rouche-preset="arg-principle"]');
+  await p.click('[data-jump-r="0.6"]');
+  assert.match(await text(p, '#rouche-winding'), /−1 圈/);
+  await p.click('[data-jump-r="1.5"]');
+  assert.match(await text(p, '#rouche-winding'), /\+3 圈/);
+  await p.click('[data-jump-r="2.4"]');
+  assert.match(await text(p, '#rouche-winding'), /\+2 圈/);
+  await p.click('[data-rouche-preset="quartic-annulus"]');
+  await p.click('[data-jump-r="2"]');
+  assert.match(await text(p, '#rouche-winding'), /\+4 圈/);
+
+  // Quick Math Pad in Random Generator
+  await p.focus('#gen-re');
+  await p.fill('#gen-re', '');
+  await p.click('.math-pad[data-target-group="gen"] button[data-insert="sqrt()"]');
+  assert.equal(await p.inputValue('#gen-re'), 'sqrt()');
+
+  await checkPage(p);
+  console.log('New labs (phase, polygon, partial fractions, integral studio, rouche, math pad) OK');
 }
 
 try {

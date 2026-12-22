@@ -425,3 +425,12 @@ body:has(#directory[open]) { overflow:hidden; }
 .practice-drill-progress::-webkit-progress-bar { background:#e6e2da; }
 .practice-drill-progress::-webkit-progress-value { background:var(--green); }
 .practice-drill-progress::-moz-progress-bar { background:var(--green); }
+
+.underline-orange { box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.math-pad { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; grid-column:1/-1; }
+.math-pad button {
+  min-height:36px; min-width:38px; padding:4px 10px; border-radius:6px;
+  border:1px solid #c2bab0; background:var(--paper); color:var(--ink);
+  font:13.5px var(--mono);
+}
+.math-pad button:hover { border-color:var(--orange-dark); color:var(--orange-dark); background:#fff7f3; }

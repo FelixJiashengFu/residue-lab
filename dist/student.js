@@ -12,14 +12,18 @@ const sections = [
   ['guided','分步带练','从第一题到主值，自己选择每一步'],
   ['concept','留数与奇点','洛朗展开、可去奇点、极点与本质奇点'],
   ['phasor-lab','逐段累加积分','比较不同幂次的积分轨迹'],
+  ['phase-lab','相位着色与洛朗显微镜','用颜色看见极点、割线、本质奇点并实时提取洛朗系数'],
   ['laurent-annulus','三个收敛域','比较局部留数和圆环上的展开'],
   ['contour','单圆围道实验','拖动半径，反转方向，判断边界'],
   ['winding','复合围道与绕数','带孔圆环、交叠闭路、采样积分和误差'],
+  ['polygon-lab','自由多边形围道与角度仪','点画任意闭路、8字双环、五角星与连续辐角曲线'],
   ['methods','计算方法与选式','选择求导、极限或展开'],
-  ['rational-lab','精确留数计算台','算式输入、因式分解、约分与洛朗主部'],
+  ['rational-lab','精确留数计算台','算式输入、因式分解、部分分式展开与洛朗主部'],
   ['exact-circle','自己的圆周积分','指定复圆心、半径与有向圈数，逐点验算贡献'],
   ['examples','基础分步例题','六种常见情况'],
   ['applications','实积分应用','半圆、主值、矩形、钥匙孔与单位圆'],
+  ['integral-studio','六大实积分围道工作台','分段高斯求积核对半圆、主值、矩形、钥匙孔、单位圆、四分之一圆'],
+  ['rouche-lab','辐角原理与 Rouché 同伦','双平面映射实时数零点与播放同伦变形'],
   ['advanced-examples','进阶分步例题','实积分、级数、用辐角原理数零点'],
   ['infinity','无穷远留数','对照大圆与有限处的留数'],
   ['practice','摸底与随机练习','八题摸底、错题复测、随机出题'],
@@ -44,7 +48,11 @@ const glossary = [
   ['worked-fourier-lorentz','约当引理 · Jordan’s lemma','利用复指数在适当半平面的衰减，判断大弧贡献是否消失。'],
   ['worked-keyhole-branch','割线 · branch cut','在割开的区域选定单值分支，沿割线两侧的函数值可能不同。'],
   ['worked-argument-principle','辐角原理 · argument principle','对亚纯函数，像曲线绕原点的圈数给出零点数减极点数，重数计入。'],
-  ['worked-rouche-polynomial','鲁歇定理 · Rouché','若两个函数在闭域附近解析且边界上扰动严格小于主项，两者相加后域内零点总重数不变。']
+  ['worked-rouche-polynomial','鲁歇定理 · Rouché','若两个函数在闭域附近解析且边界上扰动严格小于主项，两者相加后域内零点总重数不变。'],
+  ['phase-lab','相位着色 · phase portrait','以色相表示复数值辐角、等高线表示模长，直观识别零点、极点、割线与本质奇点。'],
+  ['phase-lab','柯西积分公式提取 · Laurent extractor','沿解析圆环用周期梯形求积直接算出各阶洛朗系数与留数。'],
+  ['rational-lab','部分分式展开 · partial fractions','有理函数拆为多项式与各极点洛朗主部之和，可直接核对留数。'],
+  ['polygon-lab','多边形绕数 · odometer','沿闭路连续累加相邻顶点的有向张角，除以一周角度得到整数绕数。']
 ];
 const normalize = str => str.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase();
 const index = [];

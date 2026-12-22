@@ -941,6 +941,20 @@ byId('gen-reveal').addEventListener('click', revealGen);
 byId('gen-check').addEventListener('click', checkGen);
 byId('gen-new').addEventListener('click', newGen);
 [byId('gen-re'), byId('gen-im')].forEach((el) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkGen(); }));
+let activeGenInput = byId('gen-re');
+[byId('gen-re'), byId('gen-im')].forEach((el) => el.addEventListener('focus', () => { activeGenInput = el; }));
+document.querySelectorAll('.math-pad[data-target-group="gen"] button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const target = activeGenInput || byId('gen-re');
+    const snippet = btn.dataset.insert;
+    const start = target.selectionStart ?? target.value.length;
+    const end = target.selectionEnd ?? target.value.length;
+    target.value = target.value.slice(0, start) + snippet + target.value.slice(end);
+    const caret = snippet.endsWith('()') ? start + snippet.length - 1 : start + snippet.length;
+    target.focus();
+    target.setSelectionRange(caret, caret);
+  });
+});
 newGen();
 
 /* --- 数值自检钩子（供 render_check selftest 调用） --- */

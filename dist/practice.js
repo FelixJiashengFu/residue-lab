@@ -272,6 +272,28 @@ function renderInputs(q, page) {
     inputs.append(label);
   });
   if (!q.options) {
+    const pad = element('div', '', 'math-pad');
+    pad.setAttribute('role', 'group');
+    pad.setAttribute('aria-label', '快捷输入数学符号');
+    let lastInput = inputs.querySelector('input');
+    inputs.querySelectorAll('input').forEach(inp => inp.addEventListener('focus', () => { lastInput = inp; }));
+    for (const [label, snippet] of [['−','-'],['/','/'],['sqrt()','sqrt()'],['sin()','sin()'],['cos()','cos()'],['exp()','exp()'],['π','pi'],['e','e'],['^','^']]) {
+      const btn = element('button', label);
+      btn.type = 'button';
+      btn.addEventListener('click', () => {
+        const target = lastInput && !lastInput.disabled ? lastInput : inputs.querySelector('input:not(:disabled)');
+        if (!target) return;
+        const start = target.selectionStart ?? target.value.length;
+        const end = target.selectionEnd ?? target.value.length;
+        target.value = target.value.slice(0, start) + snippet + target.value.slice(end);
+        const caret = snippet.endsWith('()') ? start + snippet.length - 1 : start + snippet.length;
+        target.focus();
+        target.setSelectionRange(caret, caret);
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      pad.append(btn);
+    }
+    inputs.append(pad);
     inputs.append(element('p', '可填分数、小数或算式，如 1/3、1-e^(-2)、sin(1)/6。用 * 表示乘法，角度用弧度。近似值至少保留四位小数。', 'practice-drill-input-note'));
   }
 }

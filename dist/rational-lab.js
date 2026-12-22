@@ -142,6 +142,72 @@ export function analyzeRational(numeratorInput, factorInput) {
   return { numerator, zeroNumerator, denominatorDegree, finite, infinity, finiteSum, total: add(finiteSum, infinity.residue) };
 }
 
+// Multiply descending-power polynomial by (z - a).
+function multiplyDescByLinear(poly, a) {
+  const negA = negate(a);
+  const out = Array(poly.length + 1).fill(complexZero);
+  for (let i = 0; i < poly.length; i += 1) {
+    out[i] = add(out[i], poly[i]);
+    out[i + 1] = add(out[i + 1], multiply(poly[i], negA));
+  }
+  return out;
+}
+
+// Exact polynomial quotient of numerator by monic denominator in descending powers.
+export function partialFractions(data) {
+  let denom = [complexOne];
+  for (const point of data.finite) {
+    for (let k = 0; k < point.order; k += 1) {
+      denom = multiplyDescByLinear(denom, point.value);
+    }
+  }
+  const numLen = data.numerator.length;
+  const denLen = denom.length;
+  let polynomial = [complexZero];
+  if (!data.zeroNumerator && numLen >= denLen) {
+    const rem = data.numerator.slice();
+    const qLen = numLen - denLen + 1;
+    polynomial = Array(qLen).fill(complexZero);
+    for (let i = 0; i < qLen; i += 1) {
+      const lead = rem[i];
+      polynomial[i] = lead;
+      for (let j = 0; j < denLen; j += 1) {
+        rem[i + j] = subtract(rem[i + j], multiply(lead, denom[j]));
+      }
+    }
+    const firstNz = polynomial.findIndex(c => !isZero(c));
+    polynomial = firstNz === -1 ? [complexZero] : polynomial.slice(firstNz);
+  }
+  const terms = [];
+  for (const point of data.finite) {
+    if (point.actualOrder === 0) continue;
+    for (let j = point.actualOrder; j >= 1; j -= 1) {
+      const coeff = point.quotient[point.order - j];
+      if (!isZero(coeff)) terms.push({ point: point.value, order: j, coeff });
+    }
+  }
+  return { polynomial, terms };
+}
+
+function partialFractionLatex(data) {
+  const { polynomial, terms } = partialFractions(data);
+  const parts = [];
+  const hasPoly = !(polynomial.length === 1 && isZero(polynomial[0]));
+  if (hasPoly) parts.push(numeratorLatex(polynomial));
+  for (const term of terms) {
+    const base = factorLatex({ value: term.point, order: term.order });
+    if (term.coeff.im.numerator !== 0n) {
+      parts.push(String.raw`${parts.length ? ' + ' : ''}\frac{${complexLatex(term.coeff)}}{${base}}`);
+      continue;
+    }
+    const negative = term.coeff.re.numerator < 0n;
+    const sign = negative ? (parts.length ? ' - ' : '-') : (parts.length ? ' + ' : '');
+    const mag = negative ? negateFraction(term.coeff.re) : term.coeff.re;
+    parts.push(String.raw`${sign}\frac{${fractionLatex(mag)}}{${base}}`);
+  }
+  return parts.join('') || '0';
+}
+
 const PRESETS = [
   { title: '混合极点', numerator: '1', factors: [['0', 2], ['1', 1]] },
   { title: '约分与可去', numerator: '1, -2, 1', factors: [['1', 2], ['-2', 1]] },
@@ -508,6 +574,7 @@ function mountRationalLab(section) {
           <p class="rational-status" role="status"></p>
           <div class="rational-rendered">
             <div class="rational-function rational-equation-scroll"></div>
+            <div class="rational-pf rational-equation-scroll"></div>
             <div class="rational-point-picker" role="group" aria-label="选择展开点"></div>
             <div class="rational-detail"></div>
           </div>
@@ -525,6 +592,7 @@ function mountRationalLab(section) {
   const status = section.querySelector('.rational-status');
   const errorNotice = section.querySelector('.rational-error');
   const functionPreview = section.querySelector('.rational-function');
+  const pfPreview = section.querySelector('.rational-pf');
   const pointPicker = section.querySelector('.rational-point-picker');
   const detail = section.querySelector('.rational-detail');
   const presets = [...section.querySelectorAll('[data-preset]')];
@@ -598,6 +666,7 @@ function mountRationalLab(section) {
     updateCircle(data);
     errorNotice.hidden = true;
     functionPreview.textContent = displayMath(`f(z) = ${rationalLatex(data.numerator, data.finite)}`);
+    pfPreview.innerHTML = `<span class="rational-pf-label">部分分式展开</span>${displayMath(partialFractionLatex(data))}`;
     const points = data.finite.map((point, index) => `<button type="button" data-point="${index}" aria-label="z = ${point.label}">${inlineMath(`z = ${complexLatex(point.value)}`)}</button>`);
     points.push(`<button type="button" data-point="${data.finite.length}" aria-label="∞ 无穷远">${inlineMath(String.raw`\infty`)} 无穷远</button>`);
     pointPicker.innerHTML = points.join('');
