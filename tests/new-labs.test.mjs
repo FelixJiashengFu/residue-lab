@@ -10,6 +10,9 @@ import { ROUCHE_PRESETS, evaluateHomotopy } from '../dist/rouche-lab.js';
 import { INTEGRAL_MODES, evaluateIntegralMode } from '../dist/integral-studio.js';
 import { POLYGON_PRESETS, polygonWinding, evaluatePolygonIntegral } from '../dist/polygon-lab.js';
 import { analyzeRational, partialFractions } from '../dist/rational-lab.js';
+import { SYMBOLIC_PRESETS, analyzeSymbolicResidue } from '../dist/symbolic-lab.js';
+import { SERIES_MODES, evaluateSeriesSum } from '../dist/series-sum-lab.js';
+import { BLITZ_POOL } from '../dist/speed-drill.js';
 
 const approx = (actual, expected, tol = 1e-6, msg = '') => {
   assert.ok(cAbs(cSub(actual, expected)) < tol, `${msg} got (${actual.re}, ${actual.im}), expected (${expected.re}, ${expected.im})`);
@@ -100,8 +103,8 @@ test('Rouche and Argument Principle presets match exact winding numbers and boun
   assert.equal(evaluateHomotopy(cz, 2.4, 0).winding, 3);
 });
 
-test('all 6 real-integral studio contours satisfy residue theorem to high accuracy', () => {
-  assert.equal(INTEGRAL_MODES.length, 6);
+test('all 8 real-integral studio contours satisfy residue theorem to high accuracy', () => {
+  assert.equal(INTEGRAL_MODES.length, 8);
   const cases = [
     ['semicircle', { R: 3.0, t: 1.0 }],
     ['semicircle', { R: 3.0, t: -1.5 }],
@@ -113,6 +116,9 @@ test('all 6 real-integral studio contours satisfy residue theorem to high accura
     ['unit-circle', { a: 2.0, b: 1.0 }],
     ['unit-circle', { a: 2.0, b: 0.0 }],
     ['quarter', { R: 2.8 }],
+    ['sinc', { R: 4.0, eps: 0.2 }],
+    ['dogbone', { eta: 0.35 }],
+    ['dogbone', { eta: 0.08 }],
   ];
   for (const [mode, params] of cases) {
     const res = evaluateIntegralMode(mode, params);
@@ -181,4 +187,54 @@ test('all new lab KaTeX formulas compile cleanly with the bundled KaTeX', () => 
     katex.renderToString(p.gTex, { throwOnError: true, macros });
   }
   for (const m of INTEGRAL_MODES) katex.renderToString(m.formula, { throwOnError: true, displayMode: true, macros });
+  for (const p of SYMBOLIC_PRESETS) katex.renderToString(p.display, { throwOnError: true, macros });
+  for (const m of SERIES_MODES) {
+    katex.renderToString(m.kernelTex, { throwOnError: true, macros });
+    katex.renderToString(m.sumTex, { throwOnError: true, macros });
+  }
+  for (const b of BLITZ_POOL) {
+    assert.ok(b.opts[b.a] !== undefined && b.why);
+    for (const s of [b.q, ...b.opts]) {
+      s.replace(/\\\((.*?)\\\)/gs, (_, inner) => {
+        katex.renderToString(inner, { throwOnError: true, macros });
+        return '';
+      });
+    }
+  }
+});
+
+test('formal Laurent series engine computes exact residues for all symbolic presets', () => {
+  const expected = {
+    'cos-cancel': [3, C(1 / 24, 0)],
+    bernoulli: [3, C(1 / 12, 0)],
+    'cot-z2': [3, C(-1 / 3, 0)],
+    'exp-triple': [3, C(Math.E / 2, 0)],
+    basel: [3, C(-(Math.PI ** 2) / 3, 0)],
+    'sech-pole': [1, C(0, -1)],
+    'sin-tail': [3, C(1 / 120, 0)],
+    'conj-double': [2, C(0.5, 0)],
+  };
+  for (const preset of SYMBOLIC_PRESETS) {
+    const res = analyzeSymbolicResidue(preset.expr, preset.center);
+    const [expOrder, expVal] = expected[preset.id];
+    assert.equal(res.order, expOrder, preset.id);
+    approx(res.residue, expVal, 1e-8, preset.id);
+    if (res.numError !== null) {
+      assert.ok(res.numError < 1e-5, `${preset.id} numeric mismatch ${res.numError}`);
+    }
+  }
+  assert.equal(analyzeSymbolicResidue('(exp(z)-1-z)/z^5', '0').order, 3);
+  approx(analyzeSymbolicResidue('(exp(z)-1-z)/z^5', '0').residue, C(1 / 24, 0), 1e-9);
+});
+
+test('discrete cotangent and cosecant series sums converge to exact closed forms', () => {
+  assert.equal(SERIES_MODES.length, 4);
+  for (const mode of SERIES_MODES) {
+    const s1 = evaluateSeriesSum(mode.id, 3, 1.0);
+    const s2 = evaluateSeriesSum(mode.id, 12, 1.0);
+    assert.ok(s2.tailErr < s1.tailErr, `${mode.id} should converge`);
+    assert.ok(s2.bound < s1.bound, `${mode.id} boundary bound should shrink`);
+  }
+  assert.ok(evaluateSeriesSum('basel-z4', 10).tailErr < 5e-4);
+  assert.ok(evaluateSeriesSum('csc-alt', 10, 1.0).tailErr < 1e-2);
 });

@@ -11,6 +11,8 @@ export const INTEGRAL_MODES = [
   { id: 'keyhole', label: '钥匙孔割线', formula: tex`\int_{0}^{\infty}\frac{x^{a-1}}{1+x}\,\mathrm dx=\frac{\pi}{\sin(\pi a)}` },
   { id: 'unit-circle', label: '单位圆三角', formula: tex`\int_{0}^{2\pi}\frac{\mathrm d\theta}{a+b\cos\theta}=\frac{2\pi}{\sqrt{a^2-b^2}}` },
   { id: 'quarter', label: '四分之一圆', formula: tex`\int_{0}^{\infty}\frac{\mathrm dx}{1+x^4}=\frac{\pi}{2\sqrt{2}}` },
+  { id: 'sinc', label: '狄利克雷 sin x/x', formula: tex`\int_{-\infty}^{\infty}\frac{\sin x}{x}\,\mathrm dx=\pi` },
+  { id: 'dogbone', label: '狗骨头 / 椭圆分支', formula: tex`\int_{-1}^{1}\frac{\mathrm dx}{\sqrt{1-x^2}}=\pi` },
 ];
 
 /**
@@ -185,6 +187,65 @@ export function evaluateIntegralMode(mode, params = {}) {
     };
   }
 
+  if (mode === 'sinc') {
+    const R = params.R ?? 4.0;
+    const eps = params.eps ?? 0.2;
+    const f = (z) => cDiv(cExp(cMul(C(0, 1), z)), z);
+    const left = integrateCurveGL((x) => f(C(x, 0)), () => C(1, 0), -R, -eps, 28);
+    const right = integrateCurveGL((x) => f(C(x, 0)), () => C(1, 0), eps, R, 28);
+    const smallArc = integrateCurveGL(
+      (th) => f(C(eps * Math.cos(th), eps * Math.sin(th))),
+      (th) => C(-eps * Math.sin(th), eps * Math.cos(th)),
+      Math.PI, 0, 28,
+    );
+    const bigArc = integrateCurveGL(
+      (th) => f(C(R * Math.cos(th), R * Math.sin(th))),
+      (th) => C(-R * Math.sin(th), R * Math.cos(th)),
+      0, Math.PI, 40,
+    );
+    const realPV = cAdd(left, right);
+    const sum = cAdd(realPV, cAdd(smallArc, bigArc));
+    return {
+      exactLoop: C(0, 0),
+      realLimit: C(Math.PI, 0),
+      sum,
+      error: cAbs(sum),
+      segments: [
+        { name: tex`实轴两段 \([-R,-\varepsilon]\cup[\varepsilon,R]\)`, val: realPV, color: '#7edacb' },
+        { name: tex`小弧 \(C_\varepsilon\)（顺时针上方绕行）`, val: smallArc, color: '#ffbf52' },
+        { name: tex`上半大弧 \(C_R\)（约当引理）`, val: bigArc, color: '#f68059' },
+      ],
+      boundLabel: '约当引理大弧上界 π/R',
+      bound: Math.PI / R,
+      note: tex`闭路内无奇点，故整圈积分为 \(0\)。小弧趋于 \(-i\pi\)，取虚部即得 \(\int_{-\infty}^{\infty}\frac{\sin x}{x}\,\mathrm dx=\pi\)。`,
+    };
+  }
+
+  if (mode === 'dogbone') {
+    const eta = params.eta ?? 0.35;
+    const loop = integrateCurveGL(
+      (th) => {
+        const sh = C(Math.sinh(eta) * Math.cos(th), Math.cosh(eta) * Math.sin(th));
+        return cDiv(C(1, 0), sh);
+      },
+      (th) => C(-Math.cosh(eta) * Math.sin(th), Math.sinh(eta) * Math.cos(th)),
+      0, 2 * Math.PI, 32,
+    );
+    const exactLoop = C(0, 2 * Math.PI);
+    return {
+      exactLoop,
+      realLimit: C(Math.PI, 0),
+      sum: loop,
+      error: cAbs(cSub(loop, exactLoop)),
+      segments: [
+        { name: tex`共焦椭圆围道 \(z=\cosh(\eta+i\theta)\)`, val: loop, color: '#7edacb' },
+      ],
+      boundLabel: '椭圆短半轴 sinh(η)（→0 贴近割线）',
+      bound: Math.sinh(eta),
+      note: tex`将狗骨头围道光滑等价为共焦椭圆；无论 \(\eta>0\) 多小，逆时针积分恒等于 \(2\pi i(-\Res(f,\infty))=2\pi i\)，上下两岸相加即 \(2iI=2\pi i\)！`,
+    };
+  }
+
   // quarter circle
   const R = params.R ?? 2.8;
   const f = (z) => cDiv(C(1, 0), cAdd(C(1, 0), cPow(z, C(4, 0))));
@@ -307,6 +368,38 @@ function drawStudioSvg(mode, params, evalRes) {
       <text x="${ox + sc + 5}" y="${oy + 15}" fill="#9fb0bc" font-size="12">1</text>
       <text x="${ox - sc - 16}" y="${oy + 15}" fill="#9fb0bc" font-size="12">−1</text>`;
   }
+  if (mode === 'sinc') {
+    const R = params.R;
+    const eps = params.eps;
+    const cy = 200;
+    const scale = 152 / Math.max(2.4, R);
+    const ox = 210;
+    const rx = R * scale;
+    const epsPx = Math.max(14, eps * scale);
+    return `${bg}
+      <path d="M22 ${cy}H398M${ox} 18V262" stroke="#4f5f6b" stroke-width="1"/>
+      <path d="M${ox + rx} ${cy} A${rx} ${rx} 0 0 0 ${ox - rx} ${cy}" fill="rgba(246,128,89,0.08)" stroke="#f68059" stroke-width="2.6"/>
+      <path d="M${ox - rx} ${cy}H${ox - epsPx}" stroke="#7edacb" stroke-width="3.2"/>
+      <path d="M${ox + epsPx} ${cy}H${ox + rx}" stroke="#7edacb" stroke-width="3.2"/>
+      <path d="M${ox - epsPx} ${cy} A${epsPx} ${epsPx} 0 0 1 ${ox + epsPx} ${cy}" fill="none" stroke="#ffbf52" stroke-width="3"/>
+      <circle cx="${ox}" cy="${cy}" r="5.5" fill="#ffbf52"/><text x="${ox - 4}" y="${cy + 19}" fill="#ffe09e" font-size="13" font-family="Georgia,serif">0</text>
+      <text x="${ox - rx - 14}" y="${cy + 18}" fill="#cad6dc" font-size="12" font-family="SFMono-Regular,monospace">−R</text>
+      <text x="${ox + rx + 4}" y="${cy + 18}" fill="#cad6dc" font-size="12" font-family="SFMono-Regular,monospace">R</text>`;
+  }
+  if (mode === 'dogbone') {
+    const eta = params.eta;
+    const ox = 210; const oy = 140;
+    const sc = 112;
+    const aPx = Math.cosh(eta) * sc;
+    const bPx = Math.max(6, Math.sinh(eta) * sc);
+    return `${bg}
+      <path d="M22 ${oy}H398M${ox} 18V262" stroke="#4f5f6b" stroke-width="1"/>
+      <line x1="${ox - sc}" y1="${oy}" x2="${ox + sc}" y2="${oy}" stroke="#a58cff" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="${ox}" cy="${oy}" rx="${aPx.toFixed(1)}" ry="${bPx.toFixed(1)}" fill="rgba(126,218,203,0.1)" stroke="#7edacb" stroke-width="2.6"/>
+      <circle cx="${ox - sc}" cy="${oy}" r="5.5" fill="#f68059"/><text x="${ox - sc - 16}" y="${oy + 22}" fill="#ffbe9e" font-size="12" font-family="Georgia,serif">−1</text>
+      <circle cx="${ox + sc}" cy="${oy}" r="5.5" fill="#f68059"/><text x="${ox + sc + 6}" y="${oy + 22}" fill="#ffbe9e" font-size="12" font-family="Georgia,serif">1</text>
+      <text x="16" y="24" fill="#c7d6df" font-size="11.5" font-family="SFMono-Regular,monospace">支割线 [−1, 1] · η = ${eta.toFixed(2)}</text>`;
+  }
   // quarter
   const R = params.R;
   const ox = 175; const oy = 225;
@@ -335,7 +428,7 @@ function mountIntegralStudio(root) {
     <div class="studio-shell">
       <div class="studio-head">
         <div>
-          <span class="tiny-label">CONTOUR INTEGRAL STUDIO · 六大实积分围道工作台</span>
+          <span class="tiny-label">CONTOUR INTEGRAL STUDIO · 八大实积分围道工作台</span>
           <h3>切换围道类型，分段数值核对 \(\sum \text{各段}=2\pi i\sum\Res\)</h3>
         </div>
         <div class="studio-tabs" role="group" aria-label="选择实积分围道类型">
@@ -365,7 +458,7 @@ function mountIntegralStudio(root) {
   const modeBtns = [...root.querySelectorAll('[data-studio-mode]')];
   const slidersBox = root.querySelector('#studio-sliders');
   let mode = 'semicircle';
-  const state = { R: 3.0, t: 1.0, eps: 0.2, a: 0.5, b: 1.0 };
+  const state = { R: 3.0, t: 1.0, eps: 0.2, a: 0.5, b: 1.0, eta: 0.35 };
 
   function buildSliders() {
     const configs = {
@@ -391,6 +484,13 @@ function mountIntegralStudio(root) {
       ],
       quarter: [
         ['R', '四分之一弧半径 R', 1.4, 6.0, 0.1],
+      ],
+      sinc: [
+        ['R', '大半圆半径 R', 2.0, 10.0, 0.2],
+        ['eps', '小半圆半径 ε', 0.05, 0.5, 0.02],
+      ],
+      dogbone: [
+        ['eta', '椭圆贴合参数 η（拖小观察逼近 [−1,1]）', 0.05, 0.85, 0.02],
       ],
     };
     const items = configs[mode];
@@ -443,6 +543,8 @@ function mountIntegralStudio(root) {
     if (mode === 'keyhole') { state.a = 0.5; state.eps = 0.15; state.R = 4.0; }
     if (mode === 'unit-circle') { state.a = 2.0; state.b = 1.0; }
     if (mode === 'quarter') { state.R = 2.8; }
+    if (mode === 'sinc') { state.R = 4.0; state.eps = 0.2; }
+    if (mode === 'dogbone') { state.eta = 0.35; }
     buildSliders();
     render();
   }

@@ -116,6 +116,28 @@ export const PHASE_PRESETS = [
     branch: 'principal',
     note: '分母三个简单极点等距分布在单位圆上，分子 ±i 两个零点位于虚轴。',
   },
+  {
+    id: 'tan-periodic',
+    label: '正切无穷极点',
+    formula: tex`\tan z`,
+    expr: 'tan(z)',
+    center: [1.57, 0],
+    radius: 0.45,
+    span: 4.5,
+    branch: 'principal',
+    note: '极点 π/2 + kπ 沿实轴一直延伸到无穷远，因此无穷远不是孤立奇点，不存在外部收敛圆环。',
+  },
+  {
+    id: 'cos-cancel',
+    label: '消零三阶极点',
+    formula: tex`\frac{1-\cos z}{z^4\sin z}`,
+    expr: '(1-cos(z))/(z^4*sin(z))',
+    center: [0, 0],
+    radius: 0.55,
+    span: 2.6,
+    branch: 'principal',
+    note: '分子与分母在原点同时为零，约去后从表观 5 阶降为 3 阶极点，留数恰好是 1/24 ≈ 0.0417。',
+  },
 ];
 
 // Smooth HSV-like phase color (Wegert-inspired editorial palette, softer saturation).
@@ -143,12 +165,27 @@ function frac(x) {
   return x - Math.floor(x);
 }
 
-function colorForValue(val) {
+function colorForValue(val, mode = 'enhanced') {
   if (!cIsFinite(val)) return [245, 240, 232];
   const mag = cAbs(val);
   if (mag === 0) return [18, 25, 35];
   const arg = cArg(val, 'principal');
   const hue = (arg / (Math.PI * 2)) * 360;
+  if (mode === 'pure') {
+    return hslToRgb(hue, 0.78, 0.54);
+  }
+  if (mode === 'grid') {
+    // Conformal Cartesian grid in w-space: shows 90° angle preservation & pole distortion.
+    const u = Math.sinh(Math.asinh(val.re * 0.6)) * 2.0; // smooth compression for extreme values
+    const v = Math.sinh(Math.asinh(val.im * 0.6)) * 2.0;
+    const gx = Math.abs(frac(u) - 0.5);
+    const gy = Math.abs(frac(v) - 0.5);
+    const checker = (Math.floor(u) + Math.floor(v)) & 1;
+    const onLine = gx > 0.44 || gy > 0.44;
+    const extremity = Math.tanh(Math.log2(mag) * 0.2);
+    const baseL = onLine ? 0.24 : (checker ? 0.57 : 0.47);
+    return hslToRgb(hue, onLine ? 0.45 : 0.68, Math.min(0.88, Math.max(0.14, baseL + extremity * 0.16)));
+  }
   const log2Mag = Math.log2(mag);
   const magSaw = frac(log2Mag);
   const phaseSteps = frac((arg + Math.PI) / (Math.PI / 4));
@@ -250,6 +287,11 @@ function mountPhaseLab(root) {
               <button type="button" data-phase-r="0.5">r = 0.5</button>
               <button type="button" data-phase-r="1.5">r = 1.5</button>
               <button type="button" data-phase-r="2.4">r = 2.4</button>
+              <select id="phase-render-mode" aria-label="相位图渲染模式">
+                <option value="enhanced">相位 + 等高线</option>
+                <option value="pure">纯相位色相</option>
+                <option value="grid">共形棋盘网格</option>
+              </select>
             </div>
           </div>
           <div class="phase-legend">
@@ -286,6 +328,7 @@ function mountPhaseLab(root) {
 
   const exprInput = root.querySelector('#phase-expr-input');
   const branchSelect = root.querySelector('#phase-branch');
+  const renderModeSelect = root.querySelector('#phase-render-mode');
   const exprMsg = root.querySelector('#phase-expr-msg');
   const radiusInput = root.querySelector('#phase-radius');
   const spanInput = root.querySelector('#phase-span');
@@ -328,7 +371,7 @@ function mountPhaseLab(root) {
       for (let px = 0; px < w; px += step) {
         const re = -span + (px + 0.5) * invW;
         const val = compiledFn(C(re, im), params, branch);
-        const [r, g, b] = colorForValue(val);
+        const [r, g, b] = colorForValue(val, renderModeSelect.value);
         const idx = (py * w + px) * 4;
         data[idx] = r;
         data[idx + 1] = g;
@@ -551,6 +594,9 @@ function mountPhaseLab(root) {
     renderPortrait();
     renderOverlay();
     renderSpectrum();
+  });
+  renderModeSelect.addEventListener('change', () => {
+    renderPortrait();
   });
   radiusInput.addEventListener('input', () => {
     radius = radiusInput.valueAsNumber;

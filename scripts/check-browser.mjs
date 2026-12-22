@@ -503,11 +503,39 @@ async function newLabs(p) {
   await p.click('.rational-presets [data-preset="4"]');
   assert.match(await math(p, '.rational-pf'), /z/);
 
-  // 6-Mode Real Integral Studio
-  for (const mode of ['semicircle', 'indent', 'rectangle', 'keyhole', 'unit-circle', 'quarter']) {
+  // 8-Mode Real Integral Studio
+  for (const mode of ['semicircle', 'indent', 'rectangle', 'keyhole', 'unit-circle', 'quarter', 'sinc', 'dogbone']) {
     await p.click(`[data-studio-mode="${mode}"]`);
     assert.match(await text(p, '#studio-err'), /< 1e−10|e-/);
   }
+
+  // Phase Conformal Grid mode + new presets
+  await p.selectOption('#phase-render-mode', 'grid');
+  await p.click('[data-phase-preset="cos-cancel"]');
+  assert.match(await text(p, '#phase-res-val'), /0\.0417/);
+  await p.selectOption('#phase-render-mode', 'enhanced');
+
+  // Symbolic Laurent Series Derivation Lab
+  await p.click('[data-sym-preset="bernoulli"]');
+  assert.match(await math(p, '.sym-final'), /\\frac\{1\}\{12\}/);
+  await p.click('[data-sym-preset="basel"]');
+  assert.match(await math(p, '.sym-final'), /\\pi\^2/);
+  await p.fill('#sym-expr', '(exp(z)-1-z)/z^5');
+  await p.fill('#sym-center', '0');
+  await p.click('.sym-form button[type=submit]');
+  assert.match(await math(p, '.sym-final'), /\\frac\{1\}\{24\}/);
+
+  // Discrete Series Summation Lab
+  for (const mode of ['cot-quad', 'basel-z2', 'csc-alt', 'basel-z4']) {
+    await p.click(`[data-ss-mode="${mode}"]`);
+    assert.ok(Number(await text(p, '#ss-exact')) > 0);
+  }
+
+  // Rapid Blitz Drill
+  await p.click('.blitz-opts button >> nth=0');
+  assert.ok(await p.locator('#blitz-next').isVisible());
+  await p.click('#blitz-start');
+  assert.match(await text(p, '#blitz-score'), /0 \/ 8/);
 
   // Argument Principle & Rouche Homotopy Lab
   await p.click('[data-rouche-preset="quintic"]');
