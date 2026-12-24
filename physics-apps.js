@@ -1,3 +1,5 @@
+import { C, integrateCurveGL } from './complex-expr.js';
+
 const tex = String.raw;
 
 export const PHYSICS_TABS = [
@@ -5,7 +7,100 @@ export const PHYSICS_TABS = [
   { id: 'propagator', label: '量子因果传播子 (±iε)' },
   { id: 'ztrans', label: '数字信号 Z 逆变换' },
   { id: 'kk', label: 'Kramers–Kronig 色散' },
+  { id: 'nyquist', label: '奈奎斯特稳定性 (控制论)' },
 ];
+
+/**
+ * Exact and numerical Kramers–Kronig Hilbert-transform check for a Lorentzian resonance
+ * χ(ω) = 1 / ((ω₀ - ω) - iγ), analytic in the upper half-plane.
+ */
+export function evaluateKramersKronig(omega, omega0 = 0, gamma = 1.0) {
+  const chi2 = (w) => gamma / ((w - omega0) ** 2 + gamma * gamma);
+  const exactChi1 = (omega0 - omega) / ((omega - omega0) ** 2 + gamma * gamma);
+  const exactChi2 = chi2(omega);
+  // Change of variable ω' = ω ± γ tan(t), t ∈ (0, π/2): completely smooth at both endpoints!
+  const pvVal = integrateCurveGL(
+    (t) => {
+      const u = gamma * Math.tan(t);
+      const sec2 = 1 / (Math.cos(t) * Math.cos(t));
+      const diff = chi2(omega + u) - chi2(omega - u);
+      const val = t < 1e-6
+        ? (-4 * gamma * (omega - omega0)) / (((omega - omega0) ** 2 + gamma * gamma) ** 2) * gamma
+        : (diff / Math.tan(t)) * sec2;
+      return C(val / Math.PI, 0);
+    },
+    () => C(1, 0),
+    0, Math.PI / 2 - 1e-7, 24,
+  ).re;
+  return {
+    exactChi1,
+    exactChi2,
+    pvChi1: pvVal,
+    err: Math.abs(pvVal - exactChi1),
+  };
+}
+
+/**
+ * Nyquist stability analysis for open-loop L(s) = K / (s + 1)^3 (P = 0 RHP poles).
+ * Critical gain is K = 8 where L(±i√3) = −1.
+ */
+export function evaluateNyquist(K = 4.0) {
+  const evalL = (w) => {
+    // (1 + iw)^3 = (1 - 3w^2) + i(3w - w^3)
+    const dr = 1 - 3 * w * w;
+    const di = 3 * w - w * w * w;
+    const d2 = dr * dr + di * di;
+    return { re: (K * dr) / d2, im: (-K * di) / d2 };
+  };
+  const samples = 480;
+  let unwrapped = 0;
+  let prevAng = null;
+  let hitCritical = false;
+  const curve = [];
+  for (let i = 0; i <= samples; i += 1) {
+    // Map φ ∈ (-π/2, π/2) to ω = 1.6 tan(φ) for crisp resolution near resonance √3
+    const phi = -Math.PI / 2 + 1e-4 + (i / samples) * (Math.PI - 2e-4);
+    const w = 1.6 * Math.tan(phi);
+    const L = evalL(w);
+    const shiftRe = 1 + L.re;
+    const shiftIm = L.im;
+    if (Math.hypot(shiftRe, shiftIm) < 0.025) hitCritical = true;
+    const ang = Math.atan2(shiftIm, shiftRe);
+    if (prevAng !== null) {
+      let d = ang - prevAng;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      unwrapped += d;
+    }
+    prevAng = ang;
+    if (Math.abs(w) <= 12) curve.push(L);
+  }
+  // Along imaginary axis ω: -∞ -> +∞, RHP lies to the right (CW orientation around RHP).
+  // Clockwise encirclements of -1 equal -Δarg / (2π) = Z - P.
+  const cwEncirclements = hitCritical ? null : (Math.round(-unwrapped / (2 * Math.PI)) || 0);
+  const alpha = K ** (1 / 3);
+  const rhpReal = -1 + alpha / 2;
+  const rhpPoles = hitCritical ? null : (K > 8 ? 2 : 0);
+  const impulse = (t) => {
+    const c = Math.cos((Math.sqrt(3) * alpha * t) / 2);
+    const s = Math.sin((Math.sqrt(3) * alpha * t) / 2);
+    return (alpha / 3) * (
+      Math.exp((-1 - alpha) * t)
+      + Math.exp(rhpReal * t) * (-c + Math.sqrt(3) * s)
+    );
+  };
+  return {
+    K,
+    curve,
+    hitCritical,
+    cwEncirclements,
+    rhpPoles,
+    rhpReal,
+    crossingRe: -K / 8,
+    stable: !hitCritical && K < 8,
+    impulse,
+  };
+}
 
 function mountPhysicsApps(root) {
   root.innerHTML = tex`
@@ -13,7 +108,7 @@ function mountPhysicsApps(root) {
       <div class="section-heading">
         <span class="section-index">05 C / 物理与工程里的留数定理</span>
         <h2 id="physics-apps-title">为什么工程师和物理学家<span class="underline-orange">天天在算留数？</span></h2>
-        <p>拉普拉斯逆变换、量子场论传播子、数字滤波器稳定性和光学色散关系——本质上都是「选好围道、挪动极点、读出留数」。</p>
+        <p>拉普拉斯逆变换、量子场论传播子、数字滤波器稳定性、光学色散关系与自动控制奈奎斯特判据——本质上都是「选好围道、挪动极点、读出留数与绕数」。</p>
       </div>
       <div class="phys-tabs" role="group" aria-label="选择物理或工程应用">
         ${PHYSICS_TABS.map((t) => `<button type="button" data-phys-tab="${t.id}" aria-pressed="false">${t.label}</button>`).join('')}
@@ -54,7 +149,6 @@ function mountPhysicsApps(root) {
       const ox = 185; const oy = 105; const sx = 68; const sy = 14;
       panel.querySelector('#lap-s-svg').innerHTML = `<rect width="260" height="210" fill="#101820" rx="8"/>
         <path d="M12 ${oy}H248M${ox} 12V198" stroke="#4f606e"/>
-        <path d="M${ox + 22} 16V194 A86 89 0 0 1 ${ox + 22} 16" fill="none" stroke="none"/>
         <line x1="${ox + 22}" y1="18" x2="${ox + 22}" y2="192" stroke="#7edacb" stroke-width="2.4"/>
         <path d="M${ox + 22} 18 A84 87 0 0 0 ${ox + 22} 192" fill="rgba(126,218,203,0.08)" stroke="#7edacb" stroke-width="1.5" stroke-dasharray="4 3"/>
         <circle cx="${ox - sigma * sx}" cy="${oy - w * sy}" r="5.5" fill="#f68059"/>
@@ -170,25 +264,109 @@ function mountPhysicsApps(root) {
           <h3>Kramers–Kronig 色散关系：实部与虚部互锁</h3>
           <p>若复响应函数 ${tex`\(\chi(\omega)=\chi_1(\omega)+i\chi_2(\omega)\)`} 在上半平面解析且无穷远衰减，沿上半圆加凹口小弧绕过实轴 ${tex`\(\omega\)`}，柯西主值与半留数立即给出：</p>
           <div class="phys-eq">${tex`\[\chi_1(\omega)=\frac{1}{\pi}\operatorname{PV}\int_{-\infty}^{\infty}\frac{\chi_2(\omega')}{\omega'-\omega}\,\mathrm d\omega'\]`}</div>
-          <p class="phys-note">这意味着材料的<strong>折射率色散</strong> ${tex`\(\chi_1\)`} 和<strong>吸收谱</strong> ${tex`\(\chi_2\)`} 不是独立的！只要测出全频段吸收，就能靠留数定理算出任意频率下的折射率。</p>
+          <div class="phys-controls">
+            <label><span>探测频率 ${tex`\(\omega\)`}</span><output id="kk-w-out">-1.0</output><input id="kk-w" type="range" min="-4.0" max="4.0" step="0.2" value="-1.0"></label>
+            <label><span>阻尼展宽 ${tex`\(\gamma\)`}</span><output id="kk-g-out">1.0</output><input id="kk-g" type="range" min="0.4" max="2.2" step="0.1" value="1.0"></label>
+          </div>
+          <p class="phys-note no-math-render" id="kk-readout"></p>
         </div>
-        <svg viewBox="0 0 380 210" role="img" aria-label="洛伦兹共振吸收峰及其对应的色散实部曲线">
-          <rect width="380" height="210" fill="#101820" rx="10"/>
-          <path d="M22 140H358M190 16V194" stroke="#4f606e"/>
-          <path d="${Array.from({ length: 120 }, (_, i) => {
-            const x = -5 + (i / 119) * 10;
-            const im = 1 / (1 + x * x);
-            return `${i ? 'L' : 'M'}${(22 + (i / 119) * 336).toFixed(1)},${(140 - im * 98).toFixed(1)}`;
-          }).join('')}" fill="none" stroke="#f68059" stroke-width="2.6"/>
-          <path d="${Array.from({ length: 120 }, (_, i) => {
-            const x = -5 + (i / 119) * 10;
-            const re = -x / (1 + x * x);
-            return `${i ? 'L' : 'M'}${(22 + (i / 119) * 336).toFixed(1)},${(140 - re * 98).toFixed(1)}`;
-          }).join('')}" fill="none" stroke="#7edacb" stroke-width="2.6"/>
-          <text x="24" y="28" fill="#ffbe9e" font-size="11.5" font-family="SFMono-Regular,monospace">橙线：吸收 χ₂ = γ/[(ω−ω₀)²+γ²]</text>
-          <text x="24" y="46" fill="#92ecdc" font-size="11.5" font-family="SFMono-Regular,monospace">青线：色散 χ₁ = −(ω−ω₀)/[(ω−ω₀)²+γ²]</text>
-        </svg>
+        <svg id="kk-svg" viewBox="0 0 380 230" role="img" aria-label="洛伦兹共振吸收峰及其对应的色散实部曲线"></svg>
       </div>`;
+    const wIn = panel.querySelector('#kk-w');
+    const gIn = panel.querySelector('#kk-g');
+    const draw = () => {
+      const w = wIn.valueAsNumber;
+      const g = gIn.valueAsNumber;
+      panel.querySelector('#kk-w-out').textContent = w.toFixed(1);
+      panel.querySelector('#kk-g-out').textContent = g.toFixed(1);
+      const res = evaluateKramersKronig(w, 0, g);
+      panel.querySelector('#kk-readout').textContent = `在 ω = ${w.toFixed(1)}：解析色散 χ₁ = ${res.exactChi1.toFixed(5)}，直接对吸收谱 χ₂ 做柯西主值积分算得 ${res.pvChi1.toFixed(5)}（误差 ${res.err < 1e-10 ? '< 1e−10' : res.err.toExponential(2)} ✓）`;
+      const xMap = (x) => 22 + ((x + 5) / 10) * 336;
+      const scaleY = 74 * g;
+      const baseY = 148;
+      const imPath = Array.from({ length: 140 }, (_, i) => {
+        const x = -5 + (i / 139) * 10;
+        const im = g / (x * x + g * g);
+        return `${i ? 'L' : 'M'}${xMap(x).toFixed(1)},${(baseY - im * scaleY).toFixed(1)}`;
+      }).join('');
+      const rePath = Array.from({ length: 140 }, (_, i) => {
+        const x = -5 + (i / 139) * 10;
+        const re = -x / (x * x + g * g);
+        return `${i ? 'L' : 'M'}${xMap(x).toFixed(1)},${(baseY - re * scaleY).toFixed(1)}`;
+      }).join('');
+      const px = xMap(w);
+      panel.querySelector('#kk-svg').innerHTML = `<rect width="380" height="230" fill="#101820" rx="10"/>
+        <path d="M22 ${baseY}H358M190 16V214" stroke="#4f606e"/>
+        <line x1="${px.toFixed(1)}" y1="22" x2="${px.toFixed(1)}" y2="210" stroke="#a58cff" stroke-dasharray="4 3" stroke-width="1.4"/>
+        <path d="${imPath}" fill="none" stroke="#f68059" stroke-width="2.6"/>
+        <path d="${rePath}" fill="none" stroke="#7edacb" stroke-width="2.6"/>
+        <circle cx="${px.toFixed(1)}" cy="${(baseY - res.exactChi1 * scaleY).toFixed(1)}" r="5" fill="#7edacb" stroke="#101820" stroke-width="1.6"/>
+        <circle cx="${px.toFixed(1)}" cy="${(baseY - res.exactChi2 * scaleY).toFixed(1)}" r="5" fill="#f68059" stroke="#101820" stroke-width="1.6"/>
+        <text x="24" y="26" fill="#ffbe9e" font-size="11" font-family="SFMono-Regular,monospace">橙线：吸收 χ₂ = γ/(ω²+γ²)</text>
+        <text x="24" y="42" fill="#92ecdc" font-size="11" font-family="SFMono-Regular,monospace">青线：色散 χ₁ = −ω/(ω²+γ²)</text>`;
+    };
+    wIn.addEventListener('input', draw);
+    gIn.addEventListener('input', draw);
+    draw();
+  }
+
+  function renderNyquist() {
+    panel.innerHTML = `
+      <div class="phys-grid">
+        <div>
+          <h3>奈奎斯特稳定性判据：用辐角原理判断闭环是否发散</h3>
+          <p>对三阶开环系统 ${tex`\(L(s)=\dfrac{K}{(s+1)^3}\)`}（右半平面开环极点 ${tex`\(P=0\)`}），闭环特征方程为 ${tex`\(1+L(s)=0\)`}。由辐角原理，奈奎斯特曲线 ${tex`\(L(i\omega)\)`} 顺时针绕临界点 <strong>−1</strong> 的圈数 ${tex`\(N\)`} 等于不稳定闭环极点数 ${tex`\(Z\)`}！</p>
+          <div class="phys-controls">
+            <label><span>反馈增益 ${tex`\(K\)`}（临界阈值 ${tex`\(K=8\)`}）</span><output id="nyq-k-out">4.0</output><input id="nyq-k" type="range" min="1.0" max="14.0" step="0.5" value="4.0"></label>
+          </div>
+          <p class="phys-note no-math-render" id="nyq-note"></p>
+        </div>
+        <div class="phys-plots">
+          <svg id="nyq-l-svg" viewBox="0 0 260 210" role="img" aria-label="奈奎斯特曲线 L(iω) 与临界点 -1"></svg>
+          <svg id="nyq-t-svg" viewBox="0 0 260 210" role="img" aria-label="闭环系统时域冲激响应"></svg>
+        </div>
+      </div>`;
+    const kIn = panel.querySelector('#nyq-k');
+    const draw = () => {
+      const K = kIn.valueAsNumber;
+      panel.querySelector('#nyq-k-out').textContent = K.toFixed(1);
+      const res = evaluateNyquist(K);
+      panel.querySelector('#nyq-note').textContent = res.hitCritical
+        ? `K = ${K.toFixed(1)}：奈奎斯特曲线恰好压过临界点 −1（实轴截距 −K/8 = ${res.crossingRe.toFixed(2)}），闭环极点落在虚轴 ±i√3，系统临界振荡！`
+        : res.stable
+          ? `K = ${K.toFixed(1)} < 8：实轴截距 −K/8 = ${res.crossingRe.toFixed(2)} > −1，绕 −1 圈数 N = 0 ⇒ 右半平面极点 Z = 0，闭环稳定！`
+          : `K = ${K.toFixed(1)} > 8：实轴截距 −K/8 = ${res.crossingRe.toFixed(2)} < −1，曲线顺时针绕 −1 两圈（N = ${res.cwEncirclements} ⇒ Z = 2 个右半平面极点），系统失稳发散！`;
+
+      // Draw Nyquist curve L(iω) around critical point (-1, 0) using true SVG clipping (never fake border clamping!)
+      const ox = 132; const oy = 116; const sc = 56;
+      const toX = (re) => ox + re * sc;
+      const toY = (im) => oy - im * sc;
+      const pathD = res.curve.map((pt, i) => `${i ? 'L' : 'M'}${toX(pt.re).toFixed(1)},${toY(pt.im).toFixed(1)}`).join('');
+      const critX = ox - sc;
+      panel.querySelector('#nyq-l-svg').innerHTML = `<rect width="260" height="210" fill="#101820" rx="8"/>
+        <defs><clipPath id="nyq-clip"><rect x="6" y="30" width="248" height="174" rx="4"/></clipPath></defs>
+        <g clip-path="url(#nyq-clip)">
+          <path d="M10 ${oy}H250M${ox} 30V200" stroke="#4f606e"/>
+          <circle cx="${ox}" cy="${oy}" r="${sc}" fill="none" stroke="#2c3c4a" stroke-dasharray="3 3"/>
+          <path d="${pathD}" fill="none" stroke="${res.stable ? '#7edacb' : '#f68059'}" stroke-width="2.4"/>
+          <path d="M${critX - 5} ${oy - 5}L${critX + 5} ${oy + 5}M${critX - 5} ${oy + 5}L${critX + 5} ${oy - 5}" stroke="#ffbf52" stroke-width="2.5"/>
+          <text x="${critX - 10}" y="${oy - 11}" fill="#ffe09e" font-size="11" font-family="SFMono-Regular,monospace">−1</text>
+        </g>
+        <rect x="0" y="0" width="260" height="28" rx="8" fill="#101820"/>
+        <text x="12" y="20" fill="#d7e4ec" font-size="11" font-family="SFMono-Regular,monospace">奈奎斯特图 · N = ${res.cwEncirclements ?? '临界'}</text>`;
+
+      // Closed-loop impulse response h(t)
+      const ts = Array.from({ length: 120 }, (_, i) => (i / 119) * 9.0);
+      const ys = ts.map((t) => res.impulse(t));
+      const maxY = Math.max(1.2, ...ys.map(Math.abs));
+      const tPath = ts.map((t, i) => `${i ? 'L' : 'M'}${(16 + (t / 9) * 228).toFixed(1)},${(112 - (ys[i] / maxY) * 76).toFixed(1)}`).join('');
+      panel.querySelector('#nyq-t-svg').innerHTML = `<rect width="260" height="210" fill="#101820" rx="8"/>
+        <line x1="16" y1="112" x2="244" y2="112" stroke="#4f606e"/>
+        <path d="${tPath}" fill="none" stroke="${res.stable ? '#7edacb' : '#f68059'}" stroke-width="2.3"/>
+        <text x="12" y="22" fill="#c7d6df" font-size="10.5" font-family="SFMono-Regular,monospace">闭环冲激响应 h(t) · ${res.stable ? '稳定衰减' : res.hitCritical ? '等幅振荡' : '指数发散'}</text>`;
+    };
+    kIn.addEventListener('input', draw);
+    draw();
   }
 
   function selectTab(id) {
@@ -196,7 +374,8 @@ function mountPhysicsApps(root) {
     if (id === 'laplace') renderLaplace();
     else if (id === 'propagator') renderPropagator();
     else if (id === 'ztrans') renderZTrans();
-    else renderKK();
+    else if (id === 'kk') renderKK();
+    else renderNyquist();
   }
 
   tabBtns.forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.physTab)));

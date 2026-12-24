@@ -175,11 +175,40 @@ const mount = document.getElementById('advanced-examples');
         ['整圈积分趋零', tex`用上一步的统一模上界乘周长，整圈积分为 \(O(1/R)\)。留数定理把它除以 \(2\pi i\) 后化为 \(-N\) 到 \(N\) 的部分和，加上两个非整数留数。`, tex`\[\sum_{n=-N}^{N}\frac{1}{n^2+a^2}-\frac{\pi\coth(\pi a)}{a}\to0\]`],
         ['取极限', tex`原级数绝对收敛。若只要正整数项，从双边级数减去 \(n=0\) 项 \(1/a^2\) 并除以 \(2\)。`, tex`\[\sum_{n\in\mathbb{Z}}\frac{1}{n^2+a^2}=\frac{\pi\coth(\pi a)}{a}\]`]
       ]
+    },
+    {
+      id: 'log-semicircle',
+      subject: 'integral',
+      title: '对数凹口半圆：一箭双雕求两个积分',
+      keywords: '对数 ln log 半圆 凹口 支割线 负虚轴 实部 虚部',
+      question: tex`设 \(a>0\)，求 \(\displaystyle I(a)=\int_0^\infty\frac{\ln x}{x^2+a^2}\,\mathrm dx\)。`,
+      hint: tex`把对数的支割线放在负虚轴 \(( -i\infty, 0 ]\)，这样整个闭上半平面除原点外都解析！`,
+      steps: [
+        ['选定负虚轴割线', tex`定义 \(\operatorname{Log}z=\ln|z|+i\arg z\)，取 \(\arg z\in(-\frac\pi2,\frac{3\pi}2)\)。在闭上半平面挖去原点小圆 \(|z|=\varepsilon\) 后，\(f(z)=\frac{\operatorname{Log}z}{z^2+a^2}\) 仅在 \(z=ia\) 有唯一一阶极点。`, tex`正实轴上 \(\arg z=0\)，负实轴上 \(\arg z=\pi\)。`],
+        ['合并正负实轴', tex`对负实轴段令 \(x=-u\)（\(u\) 从 \(R\) 走到 \(\varepsilon\)），注意 \(\operatorname{Log}(-u)=\ln u+i\pi\)，方向与负号相消。`, tex`两段实轴之和为 \(\displaystyle 2\int_\varepsilon^R\frac{\ln u}{u^2+a^2}\,\mathrm du + i\pi\int_\varepsilon^R\frac{\mathrm du}{u^2+a^2}\)。`],
+        ['估计大小弧消失', tex`在半径 \(R\) 的大弧上，模长受 \(\frac{\sqrt{\ln^2 R+\pi^2}}{R^2-a^2}\) 控制，乘弧长 \(\pi R\) 后趋于 \(0\)；原点小弧长 \(\pi\varepsilon\)，乘 \(|\ln\varepsilon|\) 同样在 \(\varepsilon\to 0\) 时趋于 \(0\)。`, tex`\[\pi R\frac{\ln R}{R^2-a^2}\to 0,\qquad \pi\varepsilon|\ln\varepsilon|\to 0\]`],
+        ['分离实部与虚部', tex`在 \(z=ia\) 处的留数为 \(\frac{\ln a+i\pi/2}{2ia}\)，乘以 \(2\pi i\) 得 \(\frac{\pi\ln a}{a}+i\frac{\pi^2}{2a}\)。比较等式两边实部即得所求，虚部还顺带验证了 \(\int_0^\infty\frac{\mathrm dx}{x^2+a^2}=\frac{\pi}{2a}\)！`, tex`\[\int_0^\infty\frac{\ln x}{x^2+a^2}\,\mathrm dx=\frac{\pi\ln a}{2a}\]`]
+      ]
+    },
+    {
+      id: 'nyquist-argument',
+      subject: 'counting',
+      title: '用辐角原理推导奈奎斯特稳定判据',
+      keywords: '奈奎斯特 nyquist 稳定性 控制 反馈 辐角原理 右半平面 极点',
+      question: tex`已知开环传递函数 \(L(s)=\frac{K}{(s+1)^3}\)（\(K>0\)），用辐角原理求使闭环特征方程 \(1+L(s)=0\) 在右半平面无零点的 \(K\) 范围。`,
+      hint: tex`取包围右半平面的 D 形围道，看 \(L(i\omega)\) 何时穿过负实轴并包住临界点 \(-1\)。`,
+      steps: [
+        ['建立 D 形围道与辐角原理', tex`沿虚轴从 \(-iR\) 走到 \(+iR\) 再沿右半大圆回到 \(-iR\)，构成顺时针包围右半平面的围道 \(D_R\)。\(1+L(s)\) 在右半平面没有开环极点（\(P=0\)），因此 \(1+L(D_R)\) 顺时针绕原点的圈数 \(N\) 恰好等于闭环不稳定极点数 \(Z\)。`, tex`\[Z = N + P = N\]`],
+        ['平移临界点至 −1', tex`\(1+L(s)\) 绕原点 \(0\) 转圈，等价于开环奈奎斯特曲线 \(L(i\omega)\) 绕临界点 \(-1\) 转圈。无穷远半圆上 \(L(s)\to 0\)，不贡献绕数。`, tex`只需追踪虚轴像曲线 \(L(i\omega)=\frac{K}{(1+i\omega)^3}\)。`],
+        ['求负实轴交点', tex`当 \(\arg((1+i\omega)^3)=\pi\) 即 \(3\arctan\omega=\pi\) 时，\(\omega=\sqrt3\)，此时 \((1+i\sqrt3)^3=-8\)，故交点位于实轴 \(-K/8\) 处。`, tex`\[L(i\sqrt3)=-\frac{K}{8}\]`],
+        ['得出稳定阈值', tex`当 \(0<K<8\) 时交点 \(-K/8>-1\)，曲线未包住 \(-1\)（\(N=0\implies Z=0\)，闭环稳定）；当 \(K>8\) 时曲线顺时针绕 \(-1\) 两圈（\(Z=2\) 个不稳定极点，系统发散）。`, tex`\[\text{闭环稳定} \iff 0 < K < 8\]`]
+      ]
     }
   ];
 
 const followUps = ['sech-scale','keyhole-integral','principal-value','fourier-cos','trig-unit-circle','quartic-real',
-  'annulus-coefficient','sine-order','infinity-both','argument-principle','rouche-count','infinity-pair'];
+  'annulus-coefficient','sine-order','infinity-both','argument-principle','rouche-count','infinity-pair',
+  'keyhole-integral','argument-principle'];
 (() => {
   mount.innerHTML = `
     <div class="section-wrap">

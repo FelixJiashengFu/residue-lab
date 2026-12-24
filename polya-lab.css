@@ -1,0 +1,204 @@
+#polya-lab {
+  background: #fffdf8;
+  border-top: 1px solid var(--line);
+  padding: clamp(56px, 6vw, 88px) 0;
+  scroll-margin-top: calc(var(--header-height) + 12px);
+}
+
+.polya-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.polya-presets button {
+  min-height: 40px;
+  padding: 7px 13px;
+  border-radius: 8px;
+  border: 1px solid #bfb7aa;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.polya-presets button[aria-pressed="true"] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+.polya-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.polya-stage,
+.polya-panel {
+  min-width: 0;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(14px, 2.5vw, 22px);
+}
+
+#polya-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #2b3845;
+  background: #0f161e;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.polya-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.polya-stage-bar button {
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  border: 1px solid #bfb7aa;
+  background: #fffdf8;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.polya-stage-bar button[aria-pressed="true"] {
+  background: #1c2730;
+  border-color: #1c2730;
+  color: #f6f1e9;
+}
+
+.polya-panel {
+  display: grid;
+  gap: 13px;
+}
+
+.polya-formula {
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 14px;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.polya-slider {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.polya-slider output {
+  font-family: var(--mono);
+  color: var(--orange-dark);
+}
+
+.polya-slider input[type="range"] {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  accent-color: var(--orange-dark);
+}
+
+.polya-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.polya-metrics > div {
+  background: #fffdf8;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 4px;
+}
+
+.polya-metrics span {
+  font-size: 12px;
+  color: #57636d;
+}
+
+.polya-metrics strong {
+  font-family: var(--mono);
+  font-size: 14.5px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.polya-card-circ {
+  border-left: 3px solid var(--orange-dark) !important;
+}
+
+.polya-card-flux {
+  border-left: 3px solid #2b8c7c !important;
+}
+
+.polya-inside {
+  background: #121923;
+  color: #dbe6ec;
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  font-family: var(--mono);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.polya-note {
+  margin: 0;
+  background: #f5ece0;
+  border-left: 4px solid var(--orange-dark);
+  padding: 10px 13px;
+  border-radius: 0 9px 9px 0;
+  font-size: 13.5px;
+  line-height: 1.72;
+  color: #42362d;
+}
+
+.polya-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12.5px;
+  color: #4f5c66;
+}
+
+.polya-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.polya-legend i {
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+@media (max-width: 900px) {
+  .polya-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .polya-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

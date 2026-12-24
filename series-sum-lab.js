@@ -70,6 +70,42 @@ export const SERIES_MODES = [
     polesAux: () => [[0, 0, '0 (×5)']],
     note: tex`五阶极点的留数直接来自 \(\pi\cot(\pi z)\) 的 \(z^3\) 项系数 \(-\pi^4/45\)，对称除以 2 得 \(\pi^4/90\)。`,
   },
+  {
+    id: 'alt-basel',
+    label: '交错巴塞尔 (η(2))',
+    kernelTex: tex`F(z)=\frac{\pi\csc(\pi z)}{z^2}`,
+    sumTex: tex`\sum_{n=1}^{\infty}\frac{(-1)^{n-1}}{n^2}=\frac{\pi^2}{12}`,
+    hasA: false,
+    exact: () => (Math.PI * Math.PI) / 12,
+    term: (n) => (n === 0 ? 0 : (Math.abs(n) % 2 === 1 ? 1 : -1) / (2 * n * n)),
+    nonIntRes: () => (Math.PI * Math.PI) / 6,
+    nonIntDesc: () => tex`原点 \(z=0\) 是三阶极点，\(\Res(F,0)=+\dfrac{\pi^2}{6}\approx${((Math.PI * Math.PI) / 6).toFixed(5)}\)`,
+    bound: (N) => {
+      const R = N + 0.5;
+      return (8 * R) / (2 * R * R);
+    },
+    polesAux: () => [[0, 0, '0 (×3)']],
+    note: tex`\(\pi\csc(\pi z)=\frac{1}{z}+\frac{\pi^2}{6}z+\cdots\) 在原点给出留数 \(+\pi^2/6\)，立即算出交错巴塞尔级数 \(\pi^2/12\)！`,
+  },
+  {
+    id: 'odd-sq',
+    label: '奇数平方和 (tan 抽样)',
+    kernelTex: tex`F(z)=\frac{\pi\tan(\pi z)}{z^2}`,
+    sumTex: tex`\sum_{n=1}^{\infty}\frac{1}{(2n-1)^2}=\frac{\pi^2}{8}`,
+    hasA: false,
+    halfIntegerPoles: true,
+    halfWidth: (N) => N,
+    exact: () => (Math.PI * Math.PI) / 8,
+    term: (n) => (n === 0 ? 0 : 1 / (2 * (2 * Math.abs(n) - 1) ** 2)),
+    nonIntRes: () => Math.PI * Math.PI,
+    nonIntDesc: () => tex`原点 \(z=0\) 是一阶极点，\(\Res(F,0)=\pi^2\approx${(Math.PI * Math.PI).toFixed(5)}\)，除以 \(8\) 得 \(\pi^2/8\)`,
+    bound: (N) => {
+      const R = N;
+      return (8 * R * (1 / Math.tanh(Math.PI * R))) / (2 * R * R);
+    },
+    polesAux: () => [[0, 0, '0 (×1)']],
+    note: tex`\(\pi\tan(\pi z)\) 在每个半整数 \(k+\frac12\) 处的留数是 \(-1\)！改用整数半宽正方形 \(R=N\) 避开半整数极点，一口气算出 \(\sum 1/(2n-1)^2=\pi^2/8\)。`,
+  },
 ];
 
 export function evaluateSeriesSum(modeId, N, a = 1.0) {
@@ -93,7 +129,7 @@ function mountSeriesSumLab(root) {
       <div class="section-heading light-heading">
         <span class="section-index">06 B / 离散留数求和实验室</span>
         <h2 id="series-sum-title">用正方形围道，<span class="underline-orange">一口气算完无穷级数</span></h2>
-        <p>乘上 \(\pi\cot(\pi z)\) 或 \(\pi\csc(\pi z)\)，每个整数都变成一阶极点。当正方形边界 \(R=N+\frac12\to\infty\) 时，整圈积分趋零，无穷级数恰好等于其余奇点留数之和的相反数。</p>
+        <p>乘上 \(\pi\cot(\pi z)\)、\(\pi\csc(\pi z)\) 或 \(\pi\tan(\pi z)\)，整数或半整数网格全部变成一阶极点。当正方形边界趋向无穷大时，整圈积分趋零，无穷级数恰好等于其余奇点留数之和的相反数。</p>
       </div>
       <div class="ss-tabs" role="group" aria-label="选择级数求和内核">
         ${SERIES_MODES.map((m) => `<button type="button" data-ss-mode="${m.id}" aria-pressed="false">${m.label}</button>`).join('')}
@@ -104,7 +140,7 @@ function mountSeriesSumLab(root) {
       </div>
       <div class="ss-grid">
         <figure class="ss-card">
-          <figcaption>正方形围道 \(\Gamma_N\)（半宽 \(R = N + \tfrac12\)）</figcaption>
+          <figcaption id="ss-contour-cap">正方形围道 \(\Gamma_N\)（半宽 \(R = N + \tfrac12\)）</figcaption>
           <svg id="ss-contour-svg" viewBox="0 0 360 280" role="img" aria-label="正方形围道包住整数极点与辅助极点"></svg>
         </figure>
         <figure class="ss-card">
@@ -125,7 +161,7 @@ function mountSeriesSumLab(root) {
         <div><span>当前部分和 \(S_N\)</span><strong id="ss-sum" class="no-math-render"></strong></div>
         <div><span>精确闭合值</span><strong id="ss-exact" class="no-math-render"></strong></div>
         <div><span>截断误差 \(|S_N-S_\infty|\)</span><strong id="ss-err" class="no-math-render"></strong></div>
-        <div><span>边界积分上界 \(\tfrac{1}{2\pi i}\oint_{\Gamma_N}\)</span><strong id="ss-bound" class="no-math-render"></strong></div>
+        <div><span>边界上界 \(\lvert\oint_{\Gamma_N}\rvert/(2\pi)\)</span><strong id="ss-bound" class="no-math-render"></strong></div>
       </div>
       <p id="ss-aux" class="ss-aux"></p>
     </div>`;
@@ -143,6 +179,9 @@ function mountSeriesSumLab(root) {
     const { mode } = res;
     root.querySelector('#ss-kernel').textContent = tex`\(${mode.kernelTex}\)`;
     root.querySelector('#ss-formula').textContent = tex`\(${mode.sumTex}\)`;
+    root.querySelector('#ss-contour-cap').textContent = mode.halfIntegerPoles
+      ? tex`正方形围道 \(\Gamma_N\)（整数半宽 \(R = N\)）`
+      : tex`正方形围道 \(\Gamma_N\)（半宽 \(R = N + \tfrac12\)）`;
     root.querySelector('#ss-n-out').textContent = String(N);
     root.querySelector('#ss-a-out').textContent = a.toFixed(1);
     root.querySelector('#ss-note').textContent = mode.note;
@@ -153,16 +192,23 @@ function mountSeriesSumLab(root) {
     root.querySelector('#ss-bound').textContent = res.bound.toExponential(2);
 
     // Draw square contour Γ_N
-    const R = N + 0.5;
+    const R = mode.halfWidth ? mode.halfWidth(N) : N + 0.5;
     const span = Math.max(R + 0.8, mode.hasA ? a + 1.0 : 2.5);
     const cx = 180; const cy = 140;
     const sc = 112 / span;
     const sq = R * sc;
     const intPoles = [];
-    for (let k = -N; k <= N; k += 1) {
-      if (k === 0 && !mode.hasA) continue;
-      const px = cx + k * sc;
-      intPoles.push(`<circle cx="${px.toFixed(1)}" cy="${cy}" r="${N > 7 ? 3 : 4.2}" fill="#f68059"/>`);
+    if (mode.halfIntegerPoles) {
+      for (let k = -N + 1; k <= N; k += 1) {
+        const px = cx + (k - 0.5) * sc;
+        intPoles.push(`<circle cx="${px.toFixed(1)}" cy="${cy}" r="${N > 7 ? 3 : 4.2}" fill="#f68059"/>`);
+      }
+    } else {
+      for (let k = -N; k <= N; k += 1) {
+        if (k === 0 && !mode.hasA) continue;
+        const px = cx + k * sc;
+        intPoles.push(`<circle cx="${px.toFixed(1)}" cy="${cy}" r="${N > 7 ? 3 : 4.2}" fill="#f68059"/>`);
+      }
     }
     const auxPoles = mode.polesAux(a).map(([re, im, lbl]) => {
       const px = cx + re * sc;

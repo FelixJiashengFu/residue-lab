@@ -14,6 +14,8 @@ export const SYMBOLIC_PRESETS = [
   { id: 'sech-pole', label: '双曲正割极点', expr: '1/cosh(z)', center: 'i*pi/2', display: tex`\frac{1}{\cosh z}` },
   { id: 'sin-tail', label: '高次泰勒抵消', expr: '(sin(z)-z)/z^6', center: '0', display: tex`\frac{\sin z-z}{z^6}` },
   { id: 'conj-double', label: '共轭二阶极点', expr: 'z^3/(z^2+1)^2', center: 'i', display: tex`\frac{z^3}{(z^2+1)^2}` },
+  { id: 'alt-basel', label: '交错巴塞尔抽样', expr: 'pi*csc(pi*z)/z^2', center: '0', display: tex`\frac{\pi\csc(\pi z)}{z^2}` },
+  { id: 'odd-tan', label: '奇数平方抽样', expr: 'pi*tan(pi*z)/z^2', center: '0', display: tex`\frac{\pi\tan(\pi z)}{z^2}` },
 ];
 
 export function analyzeSymbolicResidue(expr, centerText = '0') {
