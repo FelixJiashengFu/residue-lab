@@ -25,6 +25,8 @@
   <link rel="stylesheet" href="./riemann-lab.css">
   <link rel="stylesheet" href="./deform-lab.css">
   <link rel="stylesheet" href="./physics-apps.css">
+  <link rel="stylesheet" href="./polya-lab.css">
+  <link rel="stylesheet" href="./branch-lab.css">
   <script src="./vendor/katex/katex.min.js" defer></script>
   <script src="./vendor/katex/contrib/auto-render.min.js" defer></script>
   <script src="./math-render.js" defer></script>
@@ -47,6 +49,8 @@
   <script src="./riemann-lab.js" type="module"></script>
   <script src="./deform-lab.js" type="module"></script>
   <script src="./physics-apps.js" type="module"></script>
+  <script src="./polya-lab.js" type="module"></script>
+  <script src="./branch-lab.js" type="module"></script>
 </head>
 <body>
   <noscript><p>启用 JavaScript 后可以操作图形、练习和查看公式排版。下方仍可阅读基本概念和速查表。</p></noscript>
@@ -80,7 +84,7 @@
         <h1 id="hero-title">一圈积分，<br>从<em>留数</em>算起。</h1>
         <p class="hero-intro">把极点从圆内移到圆外，积分会怎么变？先动手试一试，再学会找奇点、算留数、判断绕行方向。</p>
         <div class="hero-actions"><a class="button button-primary no-math-render" id="resume-link" href="#guided">带我做第一题 <span aria-hidden="true">↓</span></a><a class="text-link" href="#practice">8 题摸底 <span aria-hidden="true">→</span></a></div>
-        <div class="hero-meta"><a href="#primer">先补基础</a><i></i><a href="#phase-lab">相位显微镜</a><i></i><a href="#rational-lab">验算自己的题</a><i></i><a href="#rouche-lab">Rouché 同伦</a></div>
+        <div class="hero-meta"><a href="#primer">先补基础</a><i></i><a href="#phase-lab">相位显微镜</a><i></i><a href="#polya-lab">波利亚流场</a><i></i><a href="#branch-lab">3D 黎曼曲面</a><i></i><a href="#rational-lab">精确验算</a></div>
       </div>
       <div class="orbit-lab" aria-label="移动极点，观察单位圆积分">
         <div class="orbit-heading">
@@ -346,6 +350,8 @@
       </div>
     </section>
 
+    <section id="polya-lab" aria-labelledby="polya-lab-title"></section>
+
     <section class="methods-section" id="methods" aria-labelledby="methods-title"><div class="section-wrap">
       <div class="section-heading"><span class="section-index">03 / 计算工具箱</span><h2 id="methods-title">遇到奇点，<span class="underline-orange">用哪把钥匙？</span></h2><p>先辨认极点的阶数，再选最省力的公式。</p></div>
       <div class="method-grid">
@@ -433,6 +439,8 @@
       </div>
       <div id="integral-studio"></div>
     </div></section>
+
+    <section id="branch-lab" aria-labelledby="branch-lab-title"></section>
 
     <section id="rouche-lab" aria-labelledby="rouche-lab-title"></section>
 
@@ -533,6 +541,8 @@
           <tr><td class="cf">\(\int_{-\infty}^{\infty} f(x)\,\mathrm{d}x\)<br>\(=2\pi i\sum_{\operatorname{Im}z_k&gt;0}\Res(f,z_k)\)</td><td>实轴上无奇点，实轴积分收敛，大弧积分消失，充分大的半圆包住全部上半平面奇点</td><td>\(\int_{-\infty}^{\infty}\frac{\mathrm{d}x}{1+x^2}=\pi\)</td></tr>
           <tr><td class="cf">\(\oint_C f\,\mathrm{d}z\)<br>\(=2\pi i\sum_a \Ind(C,a)\Res(f,a)\)</td><td>例如 \(f\) 在复平面上除有限个孤立奇点外解析，且闭合分段光滑路径 \(C\) 避开奇点</td><td>逆时针绕 \(0\) 两次，\(\oint_C \frac{\mathrm{d}z}{z}=4\pi i\)</td></tr>
           <tr><td class="cf">\(\frac1{2\pi i}\oint_C\frac{f'}{f}\,\mathrm{d}z=N-P\)</td><td>\(f\) 在正向简单闭合围道及其内部亚纯，边界无零点与极点，\(N\) 和 \(P\) 按重数计</td><td>\(f(z)=\frac{z^3}{z-1}\)，\(|z|=2\) 时 \(N-P=2\)</td></tr>
+          <tr><td class="cf">\(\oint_C f\,\mathrm dz=\oint(\overline f\cdot\mathbf T)\,\mathrm ds+i\oint(\overline f\cdot\mathbf N)\,\mathrm ds\)</td><td>波利亚矢量场 \(\mathbf V=\overline f\) 的物理分解：实部为环量，虚部为向外净通量</td><td>\(\frac1z\) 为纯源点（通量 \(2\pi\)），\(\frac1{z^2}\) 偶极子进出抵消得 \(0\)</td></tr>
+          <tr><td class="cf">\(\pi\cot(\pi z)\)、\(\pi\csc(\pi z)\)、\(\pi\tan(\pi z)\)</td><td>分别在整数处留数为 \(1\)、\((-1)^n\)，或在半整数 \(k+\frac12\) 处留数为 \(-1\)</td><td>\(\sum\frac1{n^2}=\frac{\pi^2}6\)、\(\sum\frac{(-1)^{n-1}}{n^2}=\frac{\pi^2}{12}\)、\(\sum\frac1{(2n-1)^2}=\frac{\pi^2}8\)</td></tr>
         </tbody>
       </table>
       </div>
@@ -543,6 +553,8 @@
         <div class="pitfall"><strong>坑 4 · 本质奇点</strong>\(e^{1/z}\) 有无穷多负幂项。直接读出 \(1/z\) 的系数，得到留数 \(1\)。</div>
         <div class="pitfall"><strong>坑 5 · 可去奇点</strong>\(\frac{\sin z}{z}\) 在 \(0\) 处的留数为 \(0\)，补上极限值 \(1\) 后处处解析。</div>
         <div class="pitfall"><strong>坑 6 · 无穷远留数的负号</strong>\(\Res(f,\infty)\) 等于洛朗展开中 \(1/z\) 项系数的相反数。</div>
+        <div class="pitfall"><strong>坑 7 · 误判多值分支叶</strong>沿钥匙孔割线走一圈后，下岸不是原值而是乘上相位 \(e^{2\pi ia}\)；在 3D 黎曼曲面上可直接看清换叶。</div>
+        <div class="pitfall"><strong>坑 8 · 非孤立奇点算无穷远</strong>像 \(\tan z\) 这样极点一路延伸至无穷远的函数，不存在避开奇点的外部圆环，\(\Res(f,\infty)\) 无定义。</div>
       </div>
       <p style="font-size:14px;color:#525d63;margin-top:14px">✳ 数学旁白：速查表只省“选公式”的时间，不省“验条件”的时间——先确认奇点类型与围道位置，再套公式。</p>
       <div class="reference-links">

@@ -15,7 +15,9 @@ import { SERIES_MODES, evaluateSeriesSum } from '../dist/series-sum-lab.js';
 import { BLITZ_POOL } from '../dist/speed-drill.js';
 import { RIEMANN_FUNCS, stereoToSphere } from '../dist/riemann-lab.js';
 import { evaluateDeformationIntegral } from '../dist/deform-lab.js';
-import { PHYSICS_TABS } from '../dist/physics-apps.js';
+import { PHYSICS_TABS, evaluateKramersKronig, evaluateNyquist } from '../dist/physics-apps.js';
+import { POLYA_PRESETS, evaluatePolyaCircle } from '../dist/polya-lab.js';
+import { BRANCH_SURFACES, evaluateBranchWalk } from '../dist/branch-lab.js';
 
 const approx = (actual, expected, tol = 1e-6, msg = '') => {
   assert.ok(cAbs(cSub(actual, expected)) < tol, `${msg} got (${actual.re}, ${actual.im}), expected (${expected.re}, ${expected.im})`);
@@ -106,8 +108,8 @@ test('Rouche and Argument Principle presets match exact winding numbers and boun
   assert.equal(evaluateHomotopy(cz, 2.4, 0).winding, 3);
 });
 
-test('all 8 real-integral studio contours satisfy residue theorem to high accuracy', () => {
-  assert.equal(INTEGRAL_MODES.length, 8);
+test('all 10 real-integral studio contours satisfy residue theorem to high accuracy', () => {
+  assert.equal(INTEGRAL_MODES.length, 10);
   const cases = [
     ['semicircle', { R: 3.0, t: 1.0 }],
     ['semicircle', { R: 3.0, t: -1.5 }],
@@ -122,11 +124,19 @@ test('all 8 real-integral studio contours satisfy residue theorem to high accura
     ['sinc', { R: 4.0, eps: 0.2 }],
     ['dogbone', { eta: 0.35 }],
     ['dogbone', { eta: 0.08 }],
+    ['wedge', { n: 3, R: 3.0 }],
+    ['wedge', { n: 5, R: 2.8 }],
+    ['wedge', { n: 8, R: 2.5 }],
+    ['log-semi', { a: 0.6, eps: 0.08, R: 5.0 }],
+    ['log-semi', { a: 1.0, eps: 0.10, R: 5.0 }],
+    ['log-semi', { a: 2.0, eps: 0.12, R: 6.0 }],
   ];
   for (const [mode, params] of cases) {
     const res = evaluateIntegralMode(mode, params);
     assert.ok(res.error < 1e-5, `${mode} ${JSON.stringify(params)} err=${res.error}`);
   }
+  const logAtOne = evaluateIntegralMode('log-semi', { a: 1.0, eps: 0.1, R: 5.0 });
+  assert.ok(Math.abs(logAtOne.realLimit.re) < 1e-12);
 });
 
 test('polygon winding odometer matches exact integers and Gauss-Legendre integral', () => {
@@ -195,6 +205,13 @@ test('all new lab KaTeX formulas compile cleanly with the bundled KaTeX', () => 
     katex.renderToString(m.kernelTex, { throwOnError: true, macros });
     katex.renderToString(m.sumTex, { throwOnError: true, macros });
   }
+  for (const p of POLYA_PRESETS) katex.renderToString(p.tex, { throwOnError: true, macros });
+  for (const s of BRANCH_SURFACES) katex.renderToString(s.tex, { throwOnError: true, macros });
+  const advSrc = readFileSync(new URL('../dist/advanced-examples.js', import.meta.url), 'utf8');
+  for (const match of advSrc.matchAll(/\\\(([^]*?)\\\)|\\\[([^]*?)\\\]/g)) {
+    katex.renderToString(match[1] ?? match[2], { throwOnError: true, displayMode: Boolean(match[2]), macros });
+  }
+  assert.equal(BLITZ_POOL.length, 24);
   for (const b of BLITZ_POOL) {
     assert.ok(b.opts[b.a] !== undefined && b.why);
     for (const s of [b.q, ...b.opts]) {
@@ -216,6 +233,8 @@ test('formal Laurent series engine computes exact residues for all symbolic pres
     'sech-pole': [1, C(0, -1)],
     'sin-tail': [3, C(1 / 120, 0)],
     'conj-double': [2, C(0.5, 0)],
+    'alt-basel': [3, C((Math.PI ** 2) / 6, 0)],
+    'odd-tan': [1, C(Math.PI ** 2, 0)],
   };
   for (const preset of SYMBOLIC_PRESETS) {
     const res = analyzeSymbolicResidue(preset.expr, preset.center);
@@ -230,8 +249,8 @@ test('formal Laurent series engine computes exact residues for all symbolic pres
   approx(analyzeSymbolicResidue('(exp(z)-1-z)/z^5', '0').residue, C(1 / 24, 0), 1e-9);
 });
 
-test('discrete cotangent and cosecant series sums converge to exact closed forms', () => {
-  assert.equal(SERIES_MODES.length, 4);
+test('discrete cotangent, cosecant and tangent series sums converge to exact closed forms', () => {
+  assert.equal(SERIES_MODES.length, 6);
   for (const mode of SERIES_MODES) {
     const s1 = evaluateSeriesSum(mode.id, 3, 1.0);
     const s2 = evaluateSeriesSum(mode.id, 12, 1.0);
@@ -240,6 +259,8 @@ test('discrete cotangent and cosecant series sums converge to exact closed forms
   }
   assert.ok(evaluateSeriesSum('basel-z4', 10).tailErr < 5e-4);
   assert.ok(evaluateSeriesSum('csc-alt', 10, 1.0).tailErr < 1e-2);
+  assert.ok(Math.abs(evaluateSeriesSum('alt-basel', 12).exact - (Math.PI ** 2) / 12) < 1e-12);
+  assert.ok(Math.abs(evaluateSeriesSum('odd-sq', 12).exact - (Math.PI ** 2) / 8) < 1e-12);
 });
 
 test('Riemann sphere stereographic projection stays on the unit sphere and maps poles properly', () => {
@@ -249,7 +270,73 @@ test('Riemann sphere stereographic projection stays on the unit sphere and maps 
   const far = stereoToSphere(1e4, -2e4);
   assert.ok(far[2] > 0.99999 && Math.abs(Math.hypot(...far) - 1) < 1e-12);
   assert.equal(RIEMANN_FUNCS.length, 5);
-  assert.equal(PHYSICS_TABS.length, 4);
+  assert.equal(PHYSICS_TABS.length, 5);
+});
+
+test('Pólya vector field circulation and outward flux match 2πi Σ Res across all presets', () => {
+  assert.equal(POLYA_PRESETS.length, 6);
+  for (const p of POLYA_PRESETS) {
+    const res = evaluatePolyaCircle(p.id, C(p.defaultCenter[0], p.defaultCenter[1]), p.defaultR);
+    assert.equal(res.hitBoundary, false, p.id);
+    assert.ok(res.error < 1e-6, `${p.id} err=${res.error}`);
+  }
+  const src = evaluatePolyaCircle('source', C(0, 0), 1.0);
+  assert.ok(Math.abs(src.circulation) < 1e-10 && Math.abs(src.flux - 2 * Math.PI) < 1e-10);
+  const vor = evaluatePolyaCircle('vortex', C(0, 0), 1.0);
+  assert.ok(Math.abs(vor.circulation - 2 * Math.PI) < 1e-10 && Math.abs(vor.flux) < 1e-10);
+  const dip = evaluatePolyaCircle('dipole', C(0, 0), 1.0);
+  assert.ok(Math.abs(dip.circulation) < 1e-10 && Math.abs(dip.flux) < 1e-10);
+  // Enclosing both source (+1) and sink (-1) cancels net flux to 0
+  const both = evaluatePolyaCircle('source-sink', C(0, 0), 1.65);
+  assert.ok(Math.abs(both.flux) < 1e-8 && both.error < 1e-8);
+  // Boundary pole detection
+  assert.equal(evaluatePolyaCircle('source-sink', C(0, 0), 1.0).hitBoundary, true);
+});
+
+test('3D Riemann surface analytic continuation captures sheet switching and dogbone closure', () => {
+  assert.equal(BRANCH_SURFACES.length, 4);
+  // sqrt: switches to -1 at 2π, returns to +1 at 4π
+  const sq2 = evaluateBranchWalk('sqrt', 2 * Math.PI);
+  assert.equal(sq2.closed, false);
+  approx(sq2.w, C(-1, 0), 1e-12);
+  const sq4 = evaluateBranchWalk('sqrt', 4 * Math.PI);
+  assert.equal(sq4.closed, true);
+  approx(sq4.w, C(1, 0), 1e-12);
+  // cbrt: needs 6π to close
+  assert.equal(evaluateBranchWalk('cbrt', 2 * Math.PI).closed, false);
+  assert.equal(evaluateBranchWalk('cbrt', 4 * Math.PI).closed, false);
+  assert.equal(evaluateBranchWalk('cbrt', 6 * Math.PI).closed, true);
+  // log: never closes, climbs +2πi per turn
+  const lg2 = evaluateBranchWalk('log', 2 * Math.PI);
+  assert.equal(lg2.closed, false);
+  approx(lg2.w, C(0, 2 * Math.PI), 1e-12);
+  // dogbone: single loop around +1 switches sheet at 2π; enclosing ±1 closes at 2π!
+  const dbSingle = evaluateBranchWalk('dogbone', 2 * Math.PI, { dogboneLoop: 'single' });
+  assert.equal(dbSingle.closed, false);
+  assert.ok(dbSingle.w.re < 0);
+  const dbBoth = evaluateBranchWalk('dogbone', 2 * Math.PI, { dogboneLoop: 'both' });
+  assert.equal(dbBoth.closed, true);
+  assert.ok(dbBoth.w.re > 0);
+});
+
+test('Kramers–Kronig PV integral and Nyquist stability criterion agree with exact theory', () => {
+  for (const [w, g] of [[-2.0, 1.0], [-0.5, 0.7], [0.0, 1.2], [1.8, 1.5]]) {
+    const kk = evaluateKramersKronig(w, 0, g);
+    assert.ok(kk.err < 1e-8, `KK w=${w} g=${g} err=${kk.err}`);
+  }
+  const nyqStable = evaluateNyquist(4.0);
+  assert.equal(nyqStable.stable, true);
+  assert.equal(nyqStable.cwEncirclements, 0);
+  assert.equal(nyqStable.rhpPoles, 0);
+  assert.ok(Math.abs(nyqStable.impulse(0)) < 1e-12);
+
+  const nyqCrit = evaluateNyquist(8.0);
+  assert.equal(nyqCrit.hitCritical, true);
+
+  const nyqUnstable = evaluateNyquist(10.0);
+  assert.equal(nyqUnstable.stable, false);
+  assert.equal(nyqUnstable.cwEncirclements, 2);
+  assert.equal(nyqUnstable.rhpPoles, 2);
 });
 
 test('Cauchy deformation keeps the loop integral invariant from outer hull to 3 small circles', () => {

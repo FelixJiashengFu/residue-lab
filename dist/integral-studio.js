@@ -13,6 +13,8 @@ export const INTEGRAL_MODES = [
   { id: 'quarter', label: '四分之一圆', formula: tex`\int_{0}^{\infty}\frac{\mathrm dx}{1+x^4}=\frac{\pi}{2\sqrt{2}}` },
   { id: 'sinc', label: '狄利克雷 sin x/x', formula: tex`\int_{-\infty}^{\infty}\frac{\sin x}{x}\,\mathrm dx=\pi` },
   { id: 'dogbone', label: '狗骨头 / 椭圆分支', formula: tex`\int_{-1}^{1}\frac{\mathrm dx}{\sqrt{1-x^2}}=\pi` },
+  { id: 'wedge', label: '楔形扇区 1/(1+xⁿ)', formula: tex`\int_{0}^{\infty}\frac{\mathrm dx}{1+x^n}=\frac{\pi/n}{\sin(\pi/n)}` },
+  { id: 'log-semi', label: '对数凹口半圆', formula: tex`\int_{0}^{\infty}\frac{\ln x}{x^2+a^2}\,\mathrm dx=\frac{\pi\ln a}{2a}` },
 ];
 
 /**
@@ -246,6 +248,76 @@ export function evaluateIntegralMode(mode, params = {}) {
     };
   }
 
+  if (mode === 'wedge') {
+    const n = Math.round(params.n ?? 5);
+    const R = params.R ?? 2.8;
+    const alpha = (2 * Math.PI) / n;
+    const f = (z) => cDiv(C(1, 0), cAdd(C(1, 0), cPow(z, C(n, 0))));
+    const realSeg = integrateCurveGL((x) => f(C(x, 0)), () => C(1, 0), 0, R, 28);
+    const arcSeg = integrateCurveGL(
+      (th) => f(C(R * Math.cos(th), R * Math.sin(th))),
+      (th) => C(-R * Math.sin(th), R * Math.cos(th)),
+      0, alpha, 24,
+    );
+    const dir = C(Math.cos(alpha), Math.sin(alpha));
+    const raySeg = integrateCurveGL((r) => f(cMul(C(r, 0), dir)), () => dir, R, 0, 28);
+    const sum = cAdd(cAdd(realSeg, arcSeg), raySeg);
+    const exactLoop = C((2 * Math.PI / n) * Math.sin(Math.PI / n), -(2 * Math.PI / n) * Math.cos(Math.PI / n));
+    const realLimit = C((Math.PI / n) / Math.sin(Math.PI / n), 0);
+    return {
+      exactLoop,
+      realLimit,
+      sum,
+      error: cAbs(cSub(sum, exactLoop)),
+      segments: [
+        { name: '实轴段 [0, R]', val: realSeg, color: '#7edacb' },
+        { name: tex`斜边 \(Re^{i2\pi/${n}} \to 0\)`, val: raySeg, color: '#a58cff' },
+        { name: tex`扇形圆弧（夹角 \(2\pi/${n}\)）`, val: arcSeg, color: '#f68059' },
+      ],
+      boundLabel: `扇弧 ML 上界 (2πR)/(${n}(R^${n}−1))`,
+      bound: (2 * Math.PI * R) / (n * (R ** n - 1)),
+      note: tex`扇区张角取 \(2\pi/${n}\) 时，内部永远只包住唯一极点 \(z_0=e^{i\pi/${n}}\)；斜边上 \(z^{${n}}=r^{${n}}\) 不变，两边合并为 \((1-e^{i2\pi/${n}})I_R\)。`,
+    };
+  }
+
+  if (mode === 'log-semi') {
+    const a = params.a ?? 1.5;
+    const eps = Math.min(params.eps ?? 0.12, a * 0.45);
+    const R = Math.max(params.R ?? 5.0, a + 1.5);
+    const evalLogUhp = (re, im, argVal) => cDiv(C(Math.log(Math.hypot(re, im)), argVal), C(re * re - im * im + a * a, 2 * re * im));
+    const posReal = integrateCurveGL((x) => cDiv(C(Math.log(x), 0), C(x * x + a * a, 0)), () => C(1, 0), eps, R, 36);
+    const negReal = integrateCurveGL((x) => cDiv(C(Math.log(-x), Math.PI), C(x * x + a * a, 0)), () => C(1, 0), -R, -eps, 36);
+    const bigArc = integrateCurveGL(
+      (th) => evalLogUhp(R * Math.cos(th), R * Math.sin(th), th),
+      (th) => C(-R * Math.sin(th), R * Math.cos(th)),
+      0, Math.PI, 36,
+    );
+    const smallArc = integrateCurveGL(
+      (th) => evalLogUhp(eps * Math.cos(th), eps * Math.sin(th), th),
+      (th) => C(-eps * Math.sin(th), eps * Math.cos(th)),
+      Math.PI, 0, 28,
+    );
+    const sum = cAdd(cAdd(posReal, negReal), cAdd(bigArc, smallArc));
+    const exactLoop = C((Math.PI * Math.log(a)) / a, (Math.PI * Math.PI) / (2 * a));
+    const realLimit = C((Math.PI * Math.log(a)) / (2 * a), 0);
+    return {
+      exactLoop,
+      realLimit,
+      sum,
+      error: cAbs(cSub(sum, exactLoop)),
+      segments: [
+        { name: tex`正实轴 \([\varepsilon, R]\)（\(\arg z=0\)）`, val: posReal, color: '#7edacb' },
+        { name: tex`负实轴 \([-R, -\varepsilon]\)（\(\arg z=\pi\)）`, val: negReal, color: '#a58cff' },
+        { name: tex`小弧 \(C_\varepsilon\)（顺时针避开 0）`, val: smallArc, color: '#ffbf52' },
+        { name: tex`上半大弧 \(C_R\)`, val: bigArc, color: '#f68059' },
+      ],
+      boundLabel: '大弧 + 小弧 ML 上界',
+      bound: (Math.PI * R * Math.hypot(Math.log(R), Math.PI)) / (R * R - a * a)
+        + (Math.PI * eps * Math.hypot(Math.log(eps), Math.PI)) / (a * a - eps * eps),
+      note: tex`支割线藏在负虚轴，上半平面内单值解析！实部给出 \(2I=\frac{\pi\ln a}{a}\)（\(a=1\) 时对称归零），虚部同时免费送出 \(\int_0^\infty\frac{\mathrm dx}{x^2+a^2}=\frac{\pi}{2a}\)！`,
+    };
+  }
+
   // quarter circle
   const R = params.R ?? 2.8;
   const f = (z) => cDiv(C(1, 0), cAdd(C(1, 0), cPow(z, C(4, 0))));
@@ -400,6 +472,56 @@ function drawStudioSvg(mode, params, evalRes) {
       <circle cx="${ox + sc}" cy="${oy}" r="5.5" fill="#f68059"/><text x="${ox + sc + 6}" y="${oy + 22}" fill="#ffbe9e" font-size="12" font-family="Georgia,serif">1</text>
       <text x="16" y="24" fill="#c7d6df" font-size="11.5" font-family="SFMono-Regular,monospace">支割线 [−1, 1] · η = ${eta.toFixed(2)}</text>`;
   }
+  if (mode === 'wedge') {
+    const n = Math.round(params.n ?? 5);
+    const R = params.R;
+    const ox = 155; const oy = 228;
+    const sc = 178 / Math.max(2.0, R);
+    const rPx = R * sc;
+    const alpha = (2 * Math.PI) / n;
+    const ex = ox + rPx * Math.cos(alpha);
+    const ey = oy - rPx * Math.sin(alpha);
+    const largeArc = alpha > Math.PI ? 1 : 0;
+    const roots = Array.from({ length: n }, (_, k) => {
+      const th = ((2 * k + 1) * Math.PI) / n;
+      const x = ox + Math.cos(th) * sc;
+      const y = oy - Math.sin(th) * sc;
+      const active = k === 0;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${active ? 6.5 : 4.2}" fill="${active ? '#f68059' : '#5e707d'}"/>`;
+    }).join('');
+    const p0x = ox + Math.cos(Math.PI / n) * sc;
+    const p0y = oy - Math.sin(Math.PI / n) * sc;
+    return `${bg}
+      <path d="M22 ${oy}H398M${ox} 16V264" stroke="#4f5f6b" stroke-width="1"/>
+      <path d="M${ox} ${oy}L${(ox + rPx).toFixed(1)} ${oy}A${rPx.toFixed(1)} ${rPx.toFixed(1)} 0 ${largeArc} 0 ${ex.toFixed(1)} ${ey.toFixed(1)}Z" fill="rgba(246,128,89,0.10)" stroke="#f68059" stroke-width="2.6"/>
+      <line x1="${ox}" y1="${oy}" x2="${(ox + rPx).toFixed(1)}" y2="${oy}" stroke="#7edacb" stroke-width="3.2"/>
+      <line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${ox}" y2="${oy}" stroke="#a58cff" stroke-width="3.2"/>
+      ${roots}
+      <text x="${(p0x + 9).toFixed(1)}" y="${(p0y + 3).toFixed(1)}" fill="#ffbe9e" font-size="12" font-family="Georgia,serif">e^{iπ/${n}}</text>
+      <text x="16" y="24" fill="#c7d6df" font-size="11.5" font-family="SFMono-Regular,monospace">楔形张角 2π/${n} = ${(360 / n).toFixed(0)}°（恰含 1 个极点）</text>`;
+  }
+  if (mode === 'log-semi') {
+    const a = params.a;
+    const R = Math.max(params.R, a + 1.5);
+    const eps = Math.min(params.eps, a * 0.45);
+    const cy = 198;
+    const ox = 210;
+    const scale = 152 / Math.max(2.6, R);
+    const rx = R * scale;
+    const epsPx = Math.max(13, eps * scale);
+    const poleY = cy - a * scale;
+    return `${bg}
+      <path d="M22 ${cy}H398M${ox} 18V264" stroke="#4f5f6b" stroke-width="1"/>
+      <line x1="${ox}" y1="${cy}" x2="${ox}" y2="268" stroke="#a58cff" stroke-width="2.6" stroke-dasharray="5 4"/>
+      <path d="M${ox + rx} ${cy} A${rx} ${rx} 0 0 0 ${ox - rx} ${cy}" fill="rgba(246,128,89,0.08)" stroke="#f68059" stroke-width="2.6"/>
+      <path d="M${ox - rx} ${cy}H${ox - epsPx}" stroke="#a58cff" stroke-width="3.2"/>
+      <path d="M${ox + epsPx} ${cy}H${ox + rx}" stroke="#7edacb" stroke-width="3.2"/>
+      <path d="M${ox - epsPx} ${cy} A${epsPx} ${epsPx} 0 0 1 ${ox + epsPx} ${cy}" fill="none" stroke="#ffbf52" stroke-width="3"/>
+      <circle cx="${ox}" cy="${poleY.toFixed(1)}" r="6" fill="#f68059"/>
+      <text x="${ox + 9}" y="${(poleY + 4).toFixed(1)}" fill="#ffbe9e" font-size="13" font-family="Georgia,serif">ia (${a.toFixed(1)}i)</text>
+      <text x="${ox + 8}" y="256" fill="#c6b5ff" font-size="11">负虚轴支割线</text>
+      <text x="16" y="24" fill="#c7d6df" font-size="11.5" font-family="SFMono-Regular,monospace">负实轴 arg=π · 正实轴 arg=0</text>`;
+  }
   // quarter
   const R = params.R;
   const ox = 175; const oy = 225;
@@ -428,7 +550,7 @@ function mountIntegralStudio(root) {
     <div class="studio-shell">
       <div class="studio-head">
         <div>
-          <span class="tiny-label">CONTOUR INTEGRAL STUDIO · 八大实积分围道工作台</span>
+          <span class="tiny-label">CONTOUR INTEGRAL STUDIO · 十大实积分围道工作台</span>
           <h3>切换围道类型，分段数值核对 \(\sum \text{各段}=2\pi i\sum\Res\)</h3>
         </div>
         <div class="studio-tabs" role="group" aria-label="选择实积分围道类型">
@@ -458,7 +580,7 @@ function mountIntegralStudio(root) {
   const modeBtns = [...root.querySelectorAll('[data-studio-mode]')];
   const slidersBox = root.querySelector('#studio-sliders');
   let mode = 'semicircle';
-  const state = { R: 3.0, t: 1.0, eps: 0.2, a: 0.5, b: 1.0, eta: 0.35 };
+  const state = { R: 3.0, t: 1.0, eps: 0.2, a: 0.5, b: 1.0, eta: 0.35, n: 5 };
 
   function buildSliders() {
     const configs = {
@@ -492,6 +614,15 @@ function mountIntegralStudio(root) {
       dogbone: [
         ['eta', '椭圆贴合参数 η（拖小观察逼近 [−1,1]）', 0.05, 0.85, 0.02],
       ],
+      wedge: [
+        ['n', '幂次 n（扇区夹角 2π/n）', 3, 8, 1],
+        ['R', '扇弧半径 R', 1.5, 6.0, 0.1],
+      ],
+      'log-semi': [
+        ['a', '极点高度 a（试着滑过 a = 1！）', 0.4, 3.0, 0.1],
+        ['eps', '原点凹口 ε', 0.05, 0.25, 0.02],
+        ['R', '大半圆半径 R', 3.5, 9.0, 0.2],
+      ],
     };
     const items = configs[mode];
     slidersBox.innerHTML = items.map(([key, label, min, max, step]) => `
@@ -522,7 +653,7 @@ function mountIntegralStudio(root) {
     slidersBox.querySelectorAll('input').forEach((input) => {
       const k = input.dataset.param;
       const out = slidersBox.querySelector(`#studio-out-${k}`);
-      if (out) out.textContent = (k === 'b' && evalRes.safeB !== undefined ? evalRes.safeB : state[k]).toFixed(2);
+      if (out) out.textContent = k === 'n' ? String(Math.round(state[k])) : (k === 'b' && evalRes.safeB !== undefined ? evalRes.safeB : state[k]).toFixed(2);
     });
     root.querySelector('#studio-segments').innerHTML = evalRes.segments.map((s) => `
       <div class="studio-seg-row"><span class="studio-dot" style="background:${s.color}"></span><span>${s.name}</span><strong class="no-math-render">${formatApproxComplex(s.val, { digits: 4 })}</strong></div>`).join('');
@@ -545,6 +676,8 @@ function mountIntegralStudio(root) {
     if (mode === 'quarter') { state.R = 2.8; }
     if (mode === 'sinc') { state.R = 4.0; state.eps = 0.2; }
     if (mode === 'dogbone') { state.eta = 0.35; }
+    if (mode === 'wedge') { state.n = 5; state.R = 2.8; }
+    if (mode === 'log-semi') { state.a = 1.5; state.eps = 0.12; state.R = 5.0; }
     buildSliders();
     render();
   }

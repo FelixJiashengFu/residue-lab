@@ -503,11 +503,33 @@ async function newLabs(p) {
   await p.click('.rational-presets [data-preset="4"]');
   assert.match(await math(p, '.rational-pf'), /z/);
 
-  // 8-Mode Real Integral Studio
-  for (const mode of ['semicircle', 'indent', 'rectangle', 'keyhole', 'unit-circle', 'quarter', 'sinc', 'dogbone']) {
+  // 10-Mode Real Integral Studio
+  for (const mode of ['semicircle', 'indent', 'rectangle', 'keyhole', 'unit-circle', 'quarter', 'sinc', 'dogbone', 'wedge', 'log-semi']) {
     await p.click(`[data-studio-mode="${mode}"]`);
     assert.match(await text(p, '#studio-err'), /< 1e−10|e-/);
   }
+
+  // Pólya Vector Field Flux & Circulation Lab
+  await p.click('[data-polya-preset="vortex"]');
+  assert.match(await text(p, '#polya-circ'), /2π/);
+  assert.equal(await text(p, '#polya-flux'), '0');
+  await p.click('[data-polya-preset="dipole"]');
+  assert.equal(await text(p, '#polya-circ'), '0');
+  assert.equal(await text(p, '#polya-flux'), '0');
+  await p.click('[data-polya-preset="source-sink"]');
+  await p.click('#polya-enclose-all');
+  assert.equal(await text(p, '#polya-flux'), '0');
+
+  // 3D Riemann Surface & Branch-Cut Lab
+  await p.click('[data-branch-surface="sqrt"]');
+  assert.match(await text(p, '#branch-status'), /跨叶/);
+  await p.click('[data-branch-surface="cbrt"]');
+  await p.click('[data-branch-surface="log"]');
+  assert.match(await text(p, '#branch-sheet'), /πi/);
+  await p.click('[data-branch-surface="dogbone"]');
+  assert.match(await text(p, '#branch-status'), /闭合/);
+  await p.click('[data-dloop="single"]');
+  assert.match(await text(p, '#branch-status'), /跨叶/);
 
   // Phase Conformal Grid mode + new presets
   await p.selectOption('#phase-render-mode', 'grid');
@@ -520,13 +542,17 @@ async function newLabs(p) {
   assert.match(await math(p, '.sym-final'), /\\frac\{1\}\{12\}/);
   await p.click('[data-sym-preset="basel"]');
   assert.match(await math(p, '.sym-final'), /\\pi\^2/);
+  await p.click('[data-sym-preset="alt-basel"]');
+  assert.match(await math(p, '.sym-final'), /\\frac\{\\pi\^2\}\{6\}/);
+  await p.click('[data-sym-preset="odd-tan"]');
+  assert.match(await math(p, '.sym-final'), /\\pi\^2/);
   await p.fill('#sym-expr', '(exp(z)-1-z)/z^5');
   await p.fill('#sym-center', '0');
   await p.click('.sym-form button[type=submit]');
   assert.match(await math(p, '.sym-final'), /\\frac\{1\}\{24\}/);
 
   // Discrete Series Summation Lab
-  for (const mode of ['cot-quad', 'basel-z2', 'csc-alt', 'basel-z4']) {
+  for (const mode of ['cot-quad', 'basel-z2', 'csc-alt', 'basel-z4', 'alt-basel', 'odd-sq']) {
     await p.click(`[data-ss-mode="${mode}"]`);
     assert.ok(Number(await text(p, '#ss-exact')) > 0);
   }
@@ -550,9 +576,14 @@ async function newLabs(p) {
   assert.match(await text(p, '#deform-err'), /< 1e−10|e-/);
 
   // Physics & Engineering Apps tabs
-  for (const tab of ['laplace', 'propagator', 'ztrans', 'kk']) {
+  for (const tab of ['laplace', 'propagator', 'ztrans', 'kk', 'nyquist']) {
     await p.click(`[data-phys-tab="${tab}"]`);
   }
+  await p.fill('#nyq-k', '10');
+  await p.dispatchEvent('#nyq-k', 'input');
+  assert.match(await text(p, '#nyq-note'), /失稳发散/);
+  await p.click('[data-phys-tab="kk"]');
+  assert.match(await text(p, '#kk-readout'), /误差/);
   await p.click('[data-phys-tab="propagator"]');
   await p.click('[data-prop="fey"]');
   assert.match(await text(p, '#prop-note'), /费曼/);
